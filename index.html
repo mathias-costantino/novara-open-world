@@ -6,7 +6,7 @@
 <title>La Cumpa</title>
 <meta name="claude:search" content="La Cumpa: gioco 3D open world dalla grafica semi-realistica ambientato a Novara. Si parte da una foto di gruppo davanti alla Cupola di San Gaudenzio, poi si sceglie uno di sette personaggi con le frecce, ognuno con la sua animazione, statistiche e mossa speciale. In città si gira tra Duomo, Broletto e Castello, si parla con gli altri e ci si sfida a botte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--red:#c8432b;--gold:#ffc93c;--ink:#1d1a24;--paper:#fff8ec;--blue:#2f6fd6}
 *{box-sizing:border-box;min-width:0}
@@ -18,15 +18,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:50;font:400 28px Bungee,sans-serif;color:var(--gold)}
 
-/* intro */
-#intro{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(29,26,36,.45))}
-.ititle{position:absolute;left:clamp(16px,5vw,64px);top:clamp(16px,6vh,64px);max-width:min(560px,90vw)}
-.ititle h1{margin:0;font:400 clamp(56px,11vw,132px)/.92 Bungee,sans-serif;color:var(--gold);text-shadow:5px 5px 0 var(--red),10px 10px 0 var(--ink);letter-spacing:.01em}
-.ititle p{margin:14px 0 0;font-weight:800;font-size:clamp(17px,2.2vw,22px);background:var(--ink);display:inline-block;padding:6px 12px;border-radius:8px}
-#start{pointer-events:auto;position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--red);color:#fff;border:0;border-radius:16px;padding:16px 40px;font:400 24px Bungee,sans-serif;box-shadow:0 6px 0 #7c2c1c;min-height:60px;animation:pulse 1.6s ease-in-out infinite}
-#start:active{box-shadow:0 2px 0 #7c2c1c;transform:translate(-50%,4px)}
-@keyframes pulse{50%{transform:translateX(-50%) scale(1.05)}}
-@media(max-width:700px){.ititle{left:0;right:0;text-align:center;max-width:none;top:20px}}
+/* caricamento fumetto */
+#load{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#load .frame{position:absolute;inset:clamp(8px,1.6vw,18px);border:5px solid #111;box-shadow:0 0 0 40px #fffaf0}
+.burst{position:absolute;left:50%;top:clamp(18px,4vh,40px);transform:translateX(-50%) rotate(-4deg);padding:26px 60px 30px;background:#ffd23f;clip-path:polygon(50% 0,58% 12%,72% 2%,74% 18%,92% 10%,86% 28%,100% 32%,88% 46%,100% 58%,84% 64%,92% 82%,72% 76%,70% 96%,56% 82%,46% 100%,38% 82%,22% 94%,22% 74%,4% 80%,14% 62%,0 50%,14% 40%,2% 24%,22% 26%,20% 8%,38% 18%)}
+.burst h1{margin:0;font:400 clamp(52px,10vw,120px)/.9 Bangers,Bungee,sans-serif;letter-spacing:.04em;color:#ff3b2f;-webkit-text-stroke:3px #111;text-shadow:5px 5px 0 #111;white-space:nowrap}
+.cbub{position:absolute;transform:translate(-50%,-100%);margin-top:-14px;background:#fff;color:#111;border:3px solid #111;border-radius:50%;padding:10px 16px;font:400 clamp(15px,1.7vw,21px)/1.1 Bangers,sans-serif;letter-spacing:.05em;white-space:nowrap}
+.cbub::after{content:"";position:absolute;left:44%;bottom:-14px;border:9px solid transparent;border-top:14px solid #111}
+.cbub::before{content:"";position:absolute;left:calc(44% + 3px);bottom:-8px;border:6px solid transparent;border-top:10px solid #fff;z-index:1}
+.lbar{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,82vw);text-align:center}
+.ltrack{height:22px;border:4px solid #111;background:#fff;border-radius:4px;overflow:hidden;transform:skewX(-8deg)}
+.ltrack s{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#ff3b2f 0 14px,#ff6a4f 14px 28px);transition:width .25s}
+#ltext{display:inline-block;margin-top:8px;background:#ffd23f;border:3px solid #111;padding:2px 12px;font:400 20px Bangers,sans-serif;letter-spacing:.06em;color:#111}
+#start{pointer-events:auto;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-2deg);background:#ff3b2f;color:#fff;border:4px solid #111;border-radius:10px;padding:12px 44px;font:400 34px Bangers,sans-serif;letter-spacing:.08em;-webkit-text-stroke:1.5px #111;box-shadow:6px 6px 0 #111;min-height:60px;animation:pulse 1.4s ease-in-out infinite}
+#start:active{box-shadow:2px 2px 0 #111}
+@keyframes pulse{50%{transform:translateX(-50%) rotate(-2deg) scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#start{animation:none}}
 
 /* selezione */
 #select{position:fixed;inset:0;pointer-events:none}
@@ -110,16 +117,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #tbtns button[data-a=sp]{background:var(--gold)}
 .touchmode #help{display:none}
 .touchmode #hint{bottom:200px}
-@media (prefers-reduced-motion:reduce){#start{animation:none}.stat i s{transition:none}}
+@media (prefers-reduced-motion:reduce){.stat i s{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="loading">Carico la Cumpa…</div>
 
-<div id="intro" hidden>
-  <div class="ititle"><h1>La Cumpa</h1><p>Open world a Novara</p></div>
-  <button id="start">Inizia</button>
+<div id="load" hidden>
+  <div class="frame"></div>
+  <div id="bubbles"></div>
+  <div class="burst"><h1>La Cumpa!</h1></div>
+  <div class="lbar" id="lbar"><div class="ltrack"><s id="lfill"></s></div><span id="ltext">Carico la Cumpa… 0%</span></div>
+  <button id="start" hidden>Inizia!</button>
 </div>
 
 <div id="select" hidden>
@@ -570,15 +580,37 @@ function say(a,text,dur=3){if(!a.lab)return;a.bub.textContent=text.replace(/\{p\
 function portrait(cv,c){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(c.pic)x.drawImage(c.pic,0,0,cv.width,cv.height);else{x.fillStyle=c.shirt;x.fillRect(0,0,cv.width,cv.height)}}
 
 /* ritratti generati dai modelli 3D */
-function makePortraits(){
-  const ps=new THREE.Scene();ps.add(new THREE.HemisphereLight('#ffffff','#8a7a60',.8));const dl=new THREE.DirectionalLight('#fff3e0',1.1);dl.position.set(1,2,3);ps.add(dl);
-  const cam=new THREE.PerspectiveCamera(26,1,.1,20),S=128,dpr=renderer.getPixelRatio(),el=renderer.domElement;
-  renderer.setScissorTest(true);
-  for(const c of CHARS){const m=makeModel(c);ps.add(m.g);m.g.rotation.y=-.3;cam.position.set(.12,m.headY+.01,.78);cam.lookAt(0,m.headY-.035,0);
-    renderer.setViewport(0,0,S,S);renderer.setScissor(0,0,S,S);renderer.setClearColor(new THREE.Color(c.shirt).lerp(new THREE.Color('#ffffff'),.65),1);renderer.clear();renderer.render(ps,cam);
-    const cv=document.createElement('canvas');cv.width=cv.height=S;cv.getContext('2d').drawImage(el,0,el.height-S*dpr,S*dpr,S*dpr,0,0,S,S);c.pic=cv;ps.remove(m.g)}
+let PS=null;
+function portraitOne(c){
+  if(!PS){const ps=new THREE.Scene();ps.add(new THREE.HemisphereLight('#ffffff','#8a7a60',.8));const dl=new THREE.DirectionalLight('#fff3e0',1.1);dl.position.set(1,2,3);ps.add(dl);PS={ps,cam:new THREE.PerspectiveCamera(26,1,.1,20)}}
+  const {ps,cam}=PS,S=128,dpr=renderer.getPixelRatio(),el=renderer.domElement;
+  const m=makeModel(c);ps.add(m.g);m.g.rotation.y=-.3;cam.position.set(.12,m.headY+.01,.78);cam.lookAt(0,m.headY-.035,0);
+  renderer.setRenderTarget(null);renderer.setScissorTest(true);renderer.setViewport(0,0,S,S);renderer.setScissor(0,0,S,S);
+  renderer.setClearColor(new THREE.Color(c.shirt).lerp(new THREE.Color('#ffffff'),.65),1);renderer.clear();renderer.render(ps,cam);
+  const cv=document.createElement('canvas');cv.width=cv.height=S;cv.getContext('2d').drawImage(el,0,el.height-S*dpr,S*dpr,S*dpr,0,0,S,S);c.pic=cv;ps.remove(m.g);
   renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setClearColor('#000000',1);
 }
+
+/* ---- filtro fumetto: inchiostro, colori piatti e retino ---- */
+const comic=(()=>{try{
+  const sz=new THREE.Vector2();renderer.getDrawingBufferSize(sz);
+  const rt=new THREE.WebGLRenderTarget(sz.x,sz.y);rt.depthTexture=new THREE.DepthTexture(sz.x,sz.y);rt.depthTexture.type=THREE.UnsignedIntType;
+  const mat=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:sz.clone()},near:{value:.1},far:{value:900},dpr:{value:renderer.getPixelRatio()}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D tC,tD;uniform vec2 res;uniform float near,far,dpr;varying vec2 vUv;
+float ld(vec2 uv){float z=texture2D(tD,uv).x*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
+float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec2 px=dpr*1.3/res;vec3 c=texture2D(tC,vUv).rgb;float d=ld(vUv),e=0.;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float dd=ld(vUv+vec2(float(i),float(j))*px);e=max(e,abs(dd-d)/min(d,dd));}
+ vec3 gx=texture2D(tC,vUv+vec2(px.x,0.)).rgb-texture2D(tC,vUv-vec2(px.x,0.)).rgb,gy=texture2D(tC,vUv+vec2(0.,px.y)).rgb-texture2D(tC,vUv-vec2(0.,px.y)).rgb;
+ float ink=clamp(smoothstep(.05,.12,e)*step(d,140.)+smoothstep(.35,.6,length(gx)+length(gy)),0.,1.);
+ float l=lu(c),q=floor(l*4.+.35)/4.+.1;vec3 col=c/max(l,.02)*q;col=mix(vec3(lu(col)),col,1.45);
+ vec2 g=mat2(.707,-.707,.707,.707)*gl_FragCoord.xy/(5.5*dpr);vec2 f=fract(g)-.5;float ht=step(length(f),sqrt(clamp(.62-l,0.,1.))*.62);
+ col*=1.-ht*.32;col=mix(col,vec3(.06,.05,.06),ink);gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,depthTest:false,depthWrite:false});
+  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+  addEventListener('resize',()=>{renderer.getDrawingBufferSize(sz);rt.setSize(sz.x,sz.y);rt.depthTexture.image.width=sz.x;rt.depthTexture.image.height=sz.y;mat.uniforms.res.value.copy(sz)});
+  return (sc,cam)=>{renderer.setRenderTarget(rt);renderer.render(sc,cam);renderer.setRenderTarget(null);renderer.render(qs,qc)};
+}catch(err){console.warn(err);return null}})();
 
 /* ================= ATTORI ================= */
 let actors=[],npcs=[],player=null,dogs=[];
@@ -733,26 +765,28 @@ function showSel(i){
 $('prev').onclick=()=>showSel(selIdx-1);$('next').onclick=()=>showSel(selIdx+1);
 $('play').onclick=()=>startGame(CHARS[selIdx].id,{});
 
-let introSet=[];
+let introSet=[],loadReady=false;
+const LINES={nigo:'Guardate qua!',youssef:'sudo vinci --tutto',emmanuel:'Sesia, in posa!',mathias:'Vi ho visti arrivare.',mario:'Passami la 13!',gabriele:'Affare fatto!',abbru:'Gambe oggi?'};
 function enterIntro(){
-  mode='intro';$('intro').hidden=false;$('select').hidden=true;$('hud').hidden=true;
+  mode='intro';$('load').hidden=false;$('bubbles').innerHTML='';$('select').hidden=true;$('hud').hidden=true;
   const order=['youssef','abbru','mathias','mario','gabriele','emmanuel'];
   order.forEach((id,i)=>{const c=CHARS.find(c=>c.id===id),m=makeModel(c);m.g.position.set(INTRO.x+(i-2.5)*1.25,0,INTRO.z+(id==='mario'?.5:Math.abs(i-2.5)*-.25));m.g.rotation.y=Math.PI+(i-2.5)*.08;scene.add(m.g);introSet.push({m,c})});
   const n=CHARS[0],nm=makeModel(n);nm.g.position.set(INTRO.x+.1,0,INTRO.z-1.3);nm.g.rotation.y=Math.PI;scene.add(nm.g);introSet.push({m:nm,c:n});
   const d=makeDog();d.g.position.set(INTRO.x+4.3,0,INTRO.z-.9);d.g.rotation.y=Math.PI-.4;scene.add(d.g);introSet.push({dog:d});
+  introSet.forEach((o,i)=>{if(!o.m)return;const b=document.createElement('div');b.className='cbub';b.textContent=LINES[o.c.id];b.style.opacity=0;$('bubbles').appendChild(b);o.bub=b;o.delay=.4+i*.35});
 }
-function leaveIntro(){introSet.forEach(o=>scene.remove((o.m||o.dog).g));introSet=[];$('intro').hidden=true}
+function leaveIntro(){introSet.forEach(o=>scene.remove((o.m||o.dog).g));introSet=[];$('load').hidden=true}
 function enterSelect(){
   if(mode==='intro')leaveIntro();
   mode='select';$('select').hidden=false;$('hud').hidden=true;$('touch').hidden=true;showSel(selIdx);
 }
-$('start').onclick=enterSelect;
+$('start').onclick=()=>{if(loadReady)enterSelect()};
 
 /* ================= INPUT ================= */
 const K={};let camYaw=0,camH=3.2,camD=7;
 const joy={x:0,y:0};
 addEventListener('keydown',e=>{
-  if(mode==='intro'){if(['Enter','Space'].includes(e.code)){e.preventDefault();enterSelect()}return}
+  if(mode==='intro'){if(loadReady&&['Enter','Space'].includes(e.code)){e.preventDefault();enterSelect()}return}
   if(mode==='select'){if(e.code==='ArrowLeft'||e.code==='KeyA')showSel(selIdx-1);if(e.code==='ArrowRight'||e.code==='KeyD')showSel(selIdx+1);if(e.code==='Enter')startGame(CHARS[selIdx].id,{});return}
   if(mode!=='game')return;
   K[e.code]=true;
@@ -774,7 +808,7 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
   if(mode==='select'){stageYaw+=dx*.01;return}
   if(mode!=='game')return;camYaw-=dx*.006;camH=Math.max(1.2,Math.min(9,camH+dy*.02))});
 cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;
-  if(mode==='intro'&&drag.moved<10)enterSelect();
+  if(mode==='intro'&&drag.moved<10&&loadReady)enterSelect();
   else if(mode==='select'&&drag.type!=='mouse'&&Math.abs(e.clientX-drag.sx)>60)showSel(selIdx+(e.clientX<drag.sx?1:-1));
   else if(mode==='game'&&drag.moved<6&&drag.type==='mouse'&&!dlgNpc)punch(player);
   drag=null});
@@ -804,7 +838,7 @@ function startGame(id,data){
   CHARS.filter(c=>c!==pc).forEach((c,i)=>{const n=new Actor(c,false);const [x,z]=spots[i%spots.length];n.pos.set(x+rnd(-1,1),0,z+rnd(-1,1));npcs.push(n);actors.push(n)});
   dogs.forEach(d=>d.m.g.position.copy(d.owner.pos).add(new THREE.Vector3(1,0,1)));
   portrait($('mePic'),pc);$('meName').textContent=pc.name;$('spName').textContent=pc.sp+(touchMode?'':' (K)');
-  $('select').hidden=true;$('intro').hidden=true;$('hud').hidden=false;$('touch').hidden=!touchMode;
+  $('select').hidden=true;$('load').hidden=true;$('hud').hidden=false;$('touch').hidden=!touchMode;
   mode='game';updObj();toast('Benvenuto a Novara, '+pc.name+'!');
 }
 function updObj(){$('obj').innerHTML=`Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`}
@@ -938,6 +972,9 @@ function loop(){
     const hh=Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect),d=Math.max(6.8,5.2/Math.tan(hh)+1);
     camera.position.set(INTRO.x+Math.sin(now*.15)*.6,1.45,INTRO.z-d);camera.lookAt(INTRO.x,4.2,INTRO.z+40);
     sun.position.set(INTRO.x-30,70,INTRO.z-40);sun.target.position.set(INTRO.x,0,INTRO.z);
+    camera.updateMatrixWorld();
+    for(const o of introSet){if(!o.bub)continue;const hy=o.m.g.position.y+(o.c.id==='nigo'?o.m.hs+.25:o.m.H+.12),s=project(o.m.g.position,hy);
+      if(s){const up={youssef:0,abbru:46,mathias:0,mario:46,gabriele:0,emmanuel:46,nigo:100}[o.c.id];o.bub.style.left=s[0]+'px';o.bub.style.top=(s[1]-up)+'px';o.bub.style.opacity=now>o.delay?1:0}}
   }else if(mode==='select'&&stageM){
     view=stage;stageT+=dt;pop=Math.min(1,pop+dt*4);const e=1+Math.sin(pop*Math.PI)*.12*(1-pop);
     stageM.g.scale.setScalar(Math.max(.01,pop<1?pop*e:1));stageYaw*=.96;stageM.g.rotation.y=stageYaw+Math.sin(stageT*.6)*.25;
@@ -949,16 +986,24 @@ function loop(){
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   for(let i=effects.length-1;i>=0;i--)if(!effects[i](dt))effects.splice(i,1);
   if(mode!=='select')camera.clearViewOffset();
-  renderer.render(view,camera);
+  if(mode==='intro'&&comic)comic(scene,camera);else renderer.render(view,camera);
 }
 
 /* ================= BOOT ================= */
-function boot(d){
-  try{makePortraits()}catch(err){console.warn(err)}
-  [...$('thumbs').querySelectorAll('canvas')].forEach((c,i)=>portrait(c,CHARS[i]));
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+async function boot(d){
   $('loading').hidden=true;
-  if(d&&d.char)startGame(d.char,d);else enterIntro();
+  const resume=d&&d.char;
+  if(!resume)enterIntro();
   loop();
+  const steps=CHARS.length+2;let k=0;
+  const prog=t=>{k++;const pc=Math.round(k/steps*100);$('lfill').style.width=pc+'%';$('ltext').textContent=t+' '+pc+'%'};
+  await frame();try{renderer.compile(scene,camera);renderer.compile(stage,camera)}catch(err){console.warn(err)}prog('Costruisco Novara…');
+  for(const c of CHARS){await frame();try{portraitOne(c)}catch(err){console.warn(err)}prog('Arriva '+c.name+'…')}
+  [...$('thumbs').querySelectorAll('canvas')].forEach((c,i)=>portrait(c,CHARS[i]));
+  await frame();prog('Tutti presenti!');
+  if(resume){startGame(d.char,d);return}
+  loadReady=true;$('lbar').hidden=true;$('start').hidden=false;
 }
 window.claude?.hot?.snapshot?.(()=>player&&mode==='game'?{char:player.c.id,x:+player.pos.x.toFixed(1),z:+player.pos.z.toFixed(1),talked:[...talked],beaten:[...beaten]}:{});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
