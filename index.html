@@ -18,6 +18,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:50;font:400 28px Bungee,sans-serif;color:var(--gold)}
 
+/* filmato di inizio */
+#cine{position:fixed;inset:0;pointer-events:none;z-index:20}
+#cine .cb{position:absolute;left:0;right:0;height:max(64px,12vh);background:#000;transition:transform .6s ease}
+#cine .t{top:0;transform:translateY(-100%)}#cine .b{bottom:0;transform:translateY(100%)}
+#cine.on .cb{transform:none}
+#cineName{position:absolute;left:4vw;top:50%;transform:translateY(-50%);font:400 clamp(24px,3.2vw,38px) Bangers,sans-serif;color:#ffd23f;letter-spacing:.06em}
+#cineTxt{position:absolute;left:4vw;right:4vw;top:50%;transform:translateY(-50%);margin:0;color:#fff;font:italic 500 clamp(15px,2vw,22px)/1.3 Rubik,sans-serif;text-align:center}
+#cineSkip{pointer-events:auto;position:absolute;right:3vw;top:50%;transform:translateY(-50%);background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:8px;padding:6px 16px;font:600 15px Rubik,sans-serif;min-height:44px;cursor:pointer}
+#cineSkip:hover{background:rgba(255,255,255,.15)}
+
 /* caricamento fumetto */
 #load{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #load .frame{position:absolute;inset:clamp(8px,1.6vw,18px);border:5px solid #111;box-shadow:0 0 0 40px #fffaf0}
@@ -124,6 +134,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <canvas id="c"></canvas>
 <div id="loading">Carico la Cumpa…</div>
 
+<div id="cine" hidden><div class="cb t"><span id="cineName"></span><button id="cineSkip">Salta ▸</button></div><div class="cb b"><p id="cineTxt"></p></div></div>
 <div id="load" hidden>
   <div class="frame"></div>
   <div id="bubbles"></div>
@@ -547,6 +558,9 @@ function makeModel(c){
   const hl=bindPos(m,'hand_l'),hr=bindPos(m,'hand_r');
   if(c.wrench)m.wrench=grp('hand_l',o=>{const mt=T('#b3bcc5',{metalness:.75,roughness:.3});const w=new THREE.Group();w.position.set(hl.x+.09,hl.y-.02,hl.z+.05);o.add(w);
     part(new THREE.CylinderGeometry(.011,.011,.24,8),mt,0,0,.06,w).rotation.x=Math.PI/2;const hd=part(new THREE.TorusGeometry(.03,.011,6,12,Math.PI*1.5),mt,0,0,.19,w);hd.rotation.x=Math.PI/2});
+  if(c.id==='abbru'){const mt=T('#2b2b2b',{metalness:.5,roughness:.4}),stl=T('#b3bcc5',{metalness:.8,roughness:.3});
+    m.dumbs=[['hand_l',hl,1],['hand_r',hr,-1]].map(([b,h,s])=>{const d=grp(b,o=>{const w=new THREE.Group();w.position.set(h.x+s*.085,h.y-.015,h.z+.02);o.add(w);
+      part(new THREE.CylinderGeometry(.016,.016,.16,8),stl,0,0,0,w).rotation.x=Math.PI/2;for(const k of [-1,1])part(new THREE.CylinderGeometry(.055,.055,.05,14),mt,0,0,k*.09,w).rotation.x=Math.PI/2});d.visible=false;return d})}
   m.bills=grp('hand_r',o=>{part(B(.15,.02,.075),T('#8fc27a'),hr.x-.1,hr.y-.03,hr.z+.04,o)});m.bills.visible=false;
   m.laptop=new THREE.Group();m.laptop.visible=false;body.add(m.laptop);
   {const ly=1.08,al=T('#9aa2ad',{metalness:.6,roughness:.35});part(B(.34,.018,.24),al,0,ly,.36,m.laptop);const scr=part(B(.34,.23,.012),al,0,ly+.115,.245,m.laptop);scr.rotation.x=-.25;
@@ -644,6 +658,133 @@ void main(){vec2 px=dpr*1.3/res;vec3 c=texture2D(tC,vUv).rgb;float d=ld(vUv),e=0
   addEventListener('resize',()=>{renderer.getDrawingBufferSize(sz);rt.setSize(sz.x,sz.y);rt.depthTexture.image.width=sz.x;rt.depthTexture.image.height=sz.y;mat.uniforms.res.value.copy(sz)});
   return (sc,cam)=>{renderer.setRenderTarget(rt);renderer.render(sc,cam);renderer.setRenderTarget(null);renderer.render(qs,qc)};
 }catch(err){console.warn(err);return null}})();
+
+/* ================= FILMATI DI INIZIO ================= */
+// dopo la scelta: breve scena in città su cosa stava facendo il personaggio, poi si gioca
+let cine=null;
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function ctex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t}
+function box(G,w,h,d,col,x,y,z,o){const m=part(B(w,h,d),T(col,o),x,y,z,G);return m}
+function bench(G,x,z,w,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;G.add(g);
+  box(g,w,.06,.42,'#8a5a32',0,.43,0,{roughness:.8});box(g,w,.32,.05,'#8a5a32',0,.72,-.2,{roughness:.8});
+  for(const s of [-1,1]){box(g,.06,.43,.4,'#2b2b2b',s*(w/2-.1),.21,0,{metalness:.6,roughness:.4})}return g}
+const bookTex=ctex(256,360,(x,w,h)=>{x.fillStyle='#284b8f';x.fillRect(0,0,w,h);x.fillStyle='#f2d16b';x.fillRect(16,16,w-32,6);x.fillRect(16,h-22,w-32,6);
+  x.font='bold 40px Georgia';x.textAlign='center';x.fillText('PSICOLOGIA',w/2,120);x.font='italic 24px Georgia';x.fillText('della mente',w/2,160);x.fillText('umana',w/2,190);
+  x.beginPath();x.arc(w/2,270,40,0,7);x.strokeStyle='#f2d16b';x.lineWidth=5;x.stroke()});
+const pageTex=ctex(128,180,(x,w,h)=>{x.fillStyle='#f6f0e2';x.fillRect(0,0,w,h);x.fillStyle='#9a9286';for(let i=0;i<16;i++)x.fillRect(12,14+i*10,w-24-(i%5===4?40:0),3)});
+const codeTex=ctex(256,160,(x,w,h)=>{x.fillStyle='#0f1a14';x.fillRect(0,0,w,h);x.font='11px monospace';const L=['def hack(novara):','  for b in byte:','    if b.ok():','      send(b)','  return 42','# TODO: kebab','while True:','  compila()','import cumpa','cumpa.run()','  >> OK','sudo vinci'];
+  L.forEach((l,i)=>{x.fillStyle=i%3?'#7cf2b0':'#f2d16b';x.fillText(l,10,16+i*12)})});
+const boardTex=ctex(512,320,(x,w,h)=>{x.fillStyle='#f7f2e6';x.fillRect(0,0,w,h);x.fillStyle='#c0392b';x.fillRect(0,0,w,64);x.fillStyle='#fff';x.font='bold 38px sans-serif';x.textAlign='center';x.fillText('IMMOBILIARE NOVARA',w/2,46);
+  [['#e8b04a','Bilocale','89.000 €'],['#a9c27a','Villetta','245.000 €'],['#d98d6c','Attico','310.000 €']].forEach(([c,n,p],i)=>{const ox=20+i*164;x.fillStyle='#87c1e6';x.fillRect(ox,82,150,120);
+    x.fillStyle=c;x.fillRect(ox+30,130,90,72);x.fillStyle='#8c2f22';x.beginPath();x.moveTo(ox+22,132);x.lineTo(ox+75,95);x.lineTo(ox+128,132);x.fill();x.fillStyle='#fff';x.fillRect(ox+45,148,18,18);x.fillRect(ox+87,148,18,18);x.fillStyle='#6b4226';x.fillRect(ox+67,170,16,32);
+    x.fillStyle='#222';x.font='bold 24px sans-serif';x.fillText(n,ox+75,236);x.fillStyle='#c0392b';x.fillText(p,ox+75,266);x.fillStyle='#c0392b';x.save();x.translate(ox+110,104);x.rotate(.35);x.fillRect(-36,-11,72,22);x.fillStyle='#fff';x.font='bold 14px sans-serif';x.fillText('VENDESI',0,5);x.restore()});
+  x.fillStyle='#555';x.font='18px sans-serif';x.fillText('Tel. 0321 ··· chiedi di Gabriele',w/2,304)});
+function holdBetweenHands(m,obj,up=.05,fwd=.03){m.bones.hand_l.getWorldPosition(_v1);m.bones.hand_r.getWorldPosition(_v2);obj.position.copy(_v1).add(_v2).multiplyScalar(.5);
+  m.body.getWorldQuaternion(_q);obj.quaternion.copy(_q);obj.position.add(_v3.set(0,up,fwd).applyQuaternion(_q)).sub(obj.parent.position)}
+// pose comuni (direzioni nello spazio del personaggio: +z davanti, +x sua sinistra)
+const CP={
+  place(c,m,x,z,yaw){m.g.position.set(c.O.x+x,0,c.O.z+z);m.g.rotation.y=yaw},
+  wave(m,t){aimArm(m,-1,-1,.95,.1,-.25+Math.sin(t*7)*.45,1,.15)},
+};
+const CINE={
+  mario:{text:'Mario era sotto una macchina a sistemare la frizione…',dur:7.6,line:'Passami la 13… ah, sei tu. Andiamo!',
+    build(G){const red='#a8281f',o={roughness:.35,metalness:.35};box(G,3.9,.5,1.75,red,0,.78,-1.05,o);box(G,2.1,.5,1.55,red,-.2,1.28,-1.05,o);
+      box(G,2.0,.4,1.57,'#1e2a33',-.2,1.3,-1.05,{roughness:.1,metalness:.5});box(G,.05,.18,1.4,'#e9e2c8',1.96,.82,-1.05,{emissive:'#fff3c0',emissiveIntensity:.4});
+      for(const [x,z] of [[-1.3,-.2],[1.3,-.2],[-1.3,-1.9],[1.3,-1.9]]){const w=part(new THREE.CylinderGeometry(.34,.34,.24,20),T('#161616',{roughness:.8}),x,.34,z,G);w.rotation.x=Math.PI/2;
+        const r=part(new THREE.CylinderGeometry(.18,.18,.25,12),T('#b8bec4',{metalness:.8,roughness:.3}),x,.34,z,G);r.rotation.x=Math.PI/2}
+      box(G,.55,.3,.3,'#c0392b',1.4,.15,.9,{roughness:.5});box(G,.5,.04,.28,'#7a1f17',1.4,.32,.9);
+      const crt=part(B(.7,.04,1.9),T('#3a3a3a',{roughness:.9}),-.05,.06,.05,G)},
+    cam:[[0,[3.2,.75,2.6],[0,.35,.2]],[3.4,[2.4,.8,3.3],[0,.4,.8]],[4.9,[.6,1.45,5],[0,1.1,1.8]],[7.6,[.2,1.6,4.6],[0,1.25,1.9]]],
+    pose(c,m,t,dt){
+      const z=.72+1.35*ease((t-3)/.9),up=ease((t-4.05)/.8);CP.place(c,m,0,z,0);
+      if(t<4.05||up<1){play(m,'Idle_Loop');m.mixer.update(dt);m.body.rotation.x=-Math.PI/2*(1-up);m.body.position.y=.13*(1-up);
+        if(up<.4){for(const s of [-1,1]){const k=s>0?'l':'r';aimArm(m,s,s*.28,.15,1,-s*.18,.45+.3*Math.sin(t*9+s*2),.85);aim(m,'thigh_'+k,'calf_'+k,s*.15,-.78,.62);aim(m,'calf_'+k,'foot_'+k,s*.08,-1,-.35)}}}
+      else{play(m,t>5.8?'Idle_Talking_Loop':'Idle_Loop');m.mixer.update(dt);if(t>4.9&&t<5.9)CP.wave(m,t)}
+      m.st.puff-=dt;if(t>5.2&&m.st.puff<=0){m.st.puff=1.7;smoke(m,scene)}}},
+  nigo:{text:'Nigo stava leggendo un libro di psicologia su una panchina…',dur:7.6,line:'Capitolo 4: la mente del vincitore. Si parte!',
+    build(G,c){bench(G,0,-.36,1.7);c.book=new THREE.Group();G.add(c.book);
+      for(const s of [-1,1]){const h=new THREE.Group();h.rotation.y=-s*.25;c.book.add(h);const cov=part(B(.17,.24,.012),T('#284b8f'),s*.085,0,-.004,h);const pg=mesh(new THREE.PlaneGeometry(.16,.23),new THREE.MeshStandardMaterial({map:pageTex,roughness:.9}),s*.085,0,.004,h,false);h.userData.half=true}
+      c.closed=new THREE.Group();G.add(c.closed);c.closed.visible=false;part(B(.17,.24,.035),new THREE.MeshStandardMaterial({map:bookTex,roughness:.7}),0,0,0,c.closed);
+      c.page=mesh(new THREE.PlaneGeometry(.16,.23),new THREE.MeshStandardMaterial({map:pageTex,roughness:.9,side:THREE.DoubleSide}),0,0,0,c.book,false);c.page.geometry.translate(.08,0,0)},
+    cam:[[0,[1.1,1.15,1.35],[0,.95,0]],[3.3,[.7,1.05,1.5],[0,.9,0]],[4.4,[1.4,1.4,3.6],[0,1,.4]],[7.6,[.4,1.55,4.2],[0,1.25,.5]]],
+    pose(c,m,t,dt){CP.place(c,m,0,0,0);const sit=t<3.9;
+      if(sit){play(m,'Sitting_Idle_Loop');m.mixer.update(dt);for(const s of [-1,1])aimArm(m,s,s*.25,-.8,.55,-s*.4,.12,.9);
+        holdBetweenHands(m,c.book,.07,.04);c.book.rotateX(-.55);c.page.rotation.y=-Math.PI*ease((t%2.2-1.4)/.5);c.page.position.z=.006;c.book.visible=true;c.closed.visible=false}
+      else{const ex=t<4.95;play(m,ex?'Sitting_Exit':(t>5.9?'Idle_Talking_Loop':'Idle_Loop'),ex?{once:true,fade:.25}:{});m.mixer.update(dt);c.book.visible=false;c.closed.visible=true;
+        m.bones.hand_r.getWorldPosition(c.closed.position).sub(c.O);m.body.getWorldQuaternion(c.closed.quaternion);c.closed.rotateX(.2)}}},
+  youssef:{text:'Youssef stava programmando al parco, da tre ore…',dur:8,line:'Compilato al primo colpo. È un segno: andiamo!',
+    build(G,c){bench(G,0,-.36,1.2);const tb=T('#e2d6bf',{roughness:.6});box(G,1.1,.05,.62,'#e2d6bf',0,.74,.32,{roughness:.6});for(const sx of [-1,1])for(const sz of [-1,1])box(G,.05,.72,.05,'#3a3a3a',sx*.5,.36,.32+sz*.26,{metalness:.5});
+      const al=T('#9aa2ad',{metalness:.6,roughness:.35});const lp=new THREE.Group();lp.position.set(0,.775,.3);G.add(lp);box(lp,.34,.018,.24,'#9aa2ad',0,0,0,{metalness:.6,roughness:.35});
+      c.scr=new THREE.Group();c.scr.position.set(0,.01,.12);lp.add(c.scr);part(B(.34,.23,.012),al,0,.115,0,c.scr);
+      c.glow=mesh(new THREE.PlaneGeometry(.31,.2),new THREE.MeshBasicMaterial({map:codeTex}),0,.115,-.007,c.scr,false);c.glow.rotation.y=Math.PI;
+      box(G,.09,.13,.09,'#c9302c',.42,.83,.28);box(G,.07,.02,.07,'#f2f2f2',.42,.9,.28)},
+    cam:[[0,[-.55,1.55,-.95],[.05,.9,.45]],[2.2,[-.45,1.45,-.75],[.05,.88,.4]],[3.3,[-1.1,1.3,1.7],[0,1.0,.25]],[4.6,[1.6,1.5,3.6],[0,1.05,.4]],[8,[1.8,1.6,4],[1.0,1.2,.3]]],
+    pose(c,m,t,dt){const sit=t<4.3;c.scr.rotation.x=.25-1.8*ease((t-3.7)/.5);codeTex.offset.y=(t*.15)%1;
+      if(sit){CP.place(c,m,0,0,0);play(m,'Sitting_Idle_Loop');m.mixer.update(dt);for(const s of [-1,1])aimArm(m,s,s*.22,-.85,.55,s*.05+Math.sin(t*22+s)*.04,-.05,1)}
+      else{const ex=t<5.3,w=ease((t-5.3)/1.1);CP.place(c,m,.95*w,.12*w,w>0&&w<1?Math.PI/2:0);
+        play(m,ex?'Sitting_Exit':(w>0&&w<1?'Walk_Loop':(t>6.6?'Idle_Talking_Loop':'Idle_Loop')),ex?{once:true,fade:.25}:{});m.mixer.update(dt)}}},
+  mathias:{text:'Mathias stava spiando dai cespugli. Come sempre.',dur:7.4,line:'Ti ho visto arrivare da tre isolati. Andiamo.',
+    build(G){const g=T('#3f7a35',{roughness:.95,flatShading:true}),g2=T('#4f8f3f',{roughness:.95,flatShading:true});
+      for(const [x,y,z,r,mt] of [[-.55,.45,.75,.55,g],[.1,.55,.8,.62,g2],[.7,.45,.72,.5,g],[-.2,.3,1.0,.45,g2],[.4,.32,1.05,.45,g]]){const b=part(new THREE.IcosahedronGeometry(r,1),mt,x,y*.62,z,G);b.scale.y=.62}},
+    cam:[[0,[-.9,1.25,-1.7],[0,.95,1.5]],[3,[-.5,1.1,-1.4],[0,.95,1.2]],[3.4,[.5,1.3,3.3],[0,.95,.6]],[7.4,[.2,1.55,4.4],[0,1.3,.6]]],
+    pose(c,m,t,dt){CP.place(c,m,0,0,0);const st=t>4.6;
+      play(m,st?(t>6?'Idle_Talking_Loop':'Idle_Loop'):'Crouch_Idle_Loop',{fade:.35});m.mixer.update(dt);
+      if(!st){m.binoHead.visible=true;m.binoChest.visible=false;for(const s of [-1,1])aimArm(m,s,s*.5,-.45,.8,-s*.58,.81,-.03);m.body.rotation.y=Math.sin(t*.7)*.25}
+      else if(t<5.9)CP.wave(m,t)}},
+  gabriele:{text:'Gabriele stava guardando case in vendita. Di nuovo.',dur:7.4,line:'Il bilocale lo compro domani. Ora tocca a noi!',
+    build(G){const pole=T('#555',{metalness:.6,roughness:.4});for(const s of [-1,1])part(new THREE.CylinderGeometry(.04,.04,2.3,10),pole,s*1.25,1.15,-1.55,G);
+      mesh(new THREE.PlaneGeometry(2.4,1.5),new THREE.MeshStandardMaterial({map:boardTex,roughness:.7}),0,1.6,-1.52,G);box(G,2.5,1.6,.05,'#333',0,1.6,-1.57)},
+    cam:[[0,[1.7,1.65,2.3],[-.1,1.45,-1.2]],[3.6,[1.2,1.6,1.7],[0,1.5,-1.3]],[4.4,[.5,1.5,3.6],[0,1.3,.2]],[7.4,[.3,1.6,4]
+      ,[0,1.35,.2]]],
+    pose(c,m,t,dt){const turn=ease((t-3.9)/.8);CP.place(c,m,0,0,Math.PI*(1-turn));
+      play(m,t<3.9?'Idle_Talking_Loop':(turn<1?'Walk_Loop':'Idle_Talking_Loop'),{speed:turn>0&&turn<1?.6:1});m.mixer.update(dt);
+      if(t<3.9)aimArm(m,-1,-.25,-.5,.75,.35,.95,.2);
+      if(t>5){m.bills.visible=true;m.st.bill-=dt;if(m.st.bill<=0){m.st.bill=.12;flyBill(m,scene)}}}},
+  emmanuel:{text:'Emmanuel stava coccolando Sesia, che ha fatto la brava. Quasi.',dur:7.4,line:'Sesia, andiamo! Oggi si gira Novara.',
+    build(G,c){c.dog=dogs.find(d=>d.owner===player)},
+    cam:[[0,[1.3,.75,1.4],[0,.55,.45]],[3.5,[1.1,.8,1.6],[0,.55,.45]],[4.4,[.6,1.4,3.8],[.3,.9,.4]],[7.4,[.4,1.5,4.3],[.3,1.1,.4]]],
+    pose(c,m,t,dt){CP.place(c,m,0,0,0);const st=t>4;
+      play(m,st?(t>5.8?'Idle_Talking_Loop':'Idle_Loop'):'Crouch_Idle_Loop',{fade:.35});m.mixer.update(dt);
+      if(!st)aimArm(m,-1,-.15,-.55,.85,-.05+Math.sin(t*3.5)*.18,-.62,.8);else if(t<5.8)aimArm(m,-1,-.4,-.7,.6,-.1,-.2,1);
+      const d=c.dog;if(d){const dg=d.m.g;if(!st){dg.position.set(c.O.x+.05,0,c.O.z+.78);dg.rotation.set(-.3,Math.PI,0);dg.position.y=.08;d.m.head.rotation.x=-.35+Math.sin(t*3.5)*.08;dogAnim(d.m,0,0,dt)}
+        else{const j=Math.abs(Math.sin((t-4)*6))*.28*(t<6?1:0);dg.position.set(c.O.x+.75,j,c.O.z+.45);dg.rotation.set(0,-.3+Math.sin(t*2)*.3,0);dogAnim(d.m,t*8,.6,dt)}}}},
+  abbru:{text:'Abbru si stava allenando all\'aperto. Serie numero dodici.',dur:7.4,line:'Ultima serie fatta. Ora alleniamo i pugni!',
+    build(G,c){const mt=T('#2b2b2b',{metalness:.5,roughness:.4});box(G,.4,.42,1.3,'#1d1d1d',-1.2,.21,-.4,{roughness:.6});
+      for(const s of [-1,1]){part(new THREE.CylinderGeometry(.03,.03,1.4,8),mt,-1.2+s*.25,.7,-1.05,G)}
+      const bar=part(new THREE.CylinderGeometry(.02,.02,1.6,8),T('#b3bcc5',{metalness:.8,roughness:.3}),-1.2,1.28,-1.05,G);bar.rotation.z=Math.PI/2;
+      for(const s of [-1,1]){const p=part(new THREE.CylinderGeometry(.2,.2,.05,20),mt,-1.2+s*.65,1.28,-1.05,G);p.rotation.z=Math.PI/2}
+      c.drop=[];for(const s of [-1,1]){const d=new THREE.Group();part(new THREE.CylinderGeometry(.016,.016,.16,8),T('#b3bcc5',{metalness:.8}),0,0,0,d).rotation.x=Math.PI/2;for(const k of [-1,1])part(new THREE.CylinderGeometry(.055,.055,.05,14),mt,0,0,k*.09,d).rotation.x=Math.PI/2;
+        d.position.set(s*.35,.055,.25);d.rotation.y=.3*s;d.visible=false;G.add(d);c.drop.push(d)}},
+    cam:[[0,[1.5,1.3,2.2],[0,1.05,0]],[3.5,[1.2,1.2,2.4],[0,1.05,0]],[4.3,[.3,1.35,3.4],[0,1.15,.2]],[7.4,[.2,1.5,3.9],[0,1.3,.2]]],
+    pose(c,m,t,dt){CP.place(c,m,0,0,0);const cur=t<3.9;play(m,t>6?'Idle_Talking_Loop':'Idle_Loop');m.mixer.update(dt);
+      m.dumbs.forEach(d=>d.visible=cur);c.drop.forEach(d=>d.visible=!cur);
+      if(cur){for(const s of [-1,1]){const a=(Math.sin(t*4.2+(s>0?0:Math.PI))+1)/2*2.3;aimArm(m,s,s*.14,-1,.06,s*.05,-Math.cos(a),Math.sin(a))}}
+      else if(t<6)poseFlex(m,.5+.5*Math.sin(t*5))}},
+};
+function startCine(id){
+  const S=CINE[id];if(!S)return false;if(cine){scene.remove(cine.G);cine=null}
+  const O=player.pos.clone(),G=new THREE.Group();G.position.copy(O);scene.add(G);
+  cine={id,t:0,O,G};S.build(G,cine);mode='cine';
+  $('hud').hidden=true;labels.style.display='none';$('cine').hidden=false;$('cineTxt').textContent='';$('cineName').textContent=player.c.name;
+  requestAnimationFrame(()=>$('cine').classList.add('on'));return true}
+function cineUpdate(dt){
+  const c=cine,S=CINE[c.id],m=player.m;c.t+=dt;const t=c.t;
+  resetPose(m);S.pose(c,m,t,dt);
+  const k=S.cam;let i=0;while(i<k.length-2&&t>k[i+1][0])i++;const a=k[i],b=k[i+1],u=ease((t-a[0])/(b[0]-a[0]));
+  camera.position.set(c.O.x+lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u),c.O.z+lerp(a[1][2],b[1][2],u));
+  camera.lookAt(c.O.x+lerp(a[2][0],b[2][0],u),lerp(a[2][1],b[2][1],u),c.O.z+lerp(a[2][2],b[2][2],u));
+  sun.position.set(c.O.x+30,60,c.O.z+40);sun.target.position.copy(c.O);
+  const txt=t<S.dur-2.6?S.text:'«'+S.line+'»';$('cineTxt').textContent=txt.slice(0,Math.floor((t<S.dur-2.6?t:t-(S.dur-2.6))*32));
+  if(t>=S.dur)endCine();
+}
+function endCine(){
+  if(!cine)return;const c=cine;scene.remove(c.G);cine=null;
+  const m=player.m;resetPose(m);if(m.dumbs)m.dumbs.forEach(d=>d.visible=false);m.g.rotation.x=0;
+  player.pos.copy(c.O);player.yaw=Math.PI;camYaw=0;
+  const d=dogs.find(d=>d.owner===player);if(d){d.m.g.rotation.set(0,0,0);d.m.g.position.y=0}
+  $('cine').classList.remove('on');$('cine').hidden=true;$('hud').hidden=false;labels.style.display='';$('touch').hidden=!touchMode;
+  mode='game';toast('Si gioca! Benvenuto a Novara, '+player.c.name+'!');
+}
 
 /* ================= ATTORI ================= */
 let actors=[],npcs=[],player=null,dogs=[];
@@ -813,12 +954,14 @@ function enterSelect(){
   if(mode==='intro')leaveIntro();
   mode='select';$('select').hidden=false;$('hud').hidden=true;$('touch').hidden=true;showSel(selIdx);
 }
+$('cineSkip').onclick=endCine;
 $('start').onclick=()=>{if(loadReady)enterSelect()};
 
 /* ================= INPUT ================= */
 const K={};let camYaw=0,camH=3.2,camD=7;
 const joy={x:0,y:0};
 addEventListener('keydown',e=>{
+  if(mode==='cine'){if(['Escape','Enter','Space'].includes(e.code)){e.preventDefault();endCine()}return}
   if(mode==='intro'){if(loadReady&&['Enter','Space'].includes(e.code)){e.preventDefault();enterSelect()}return}
   if(mode==='select'){if(e.code==='ArrowLeft'||e.code==='KeyA')showSel(selIdx-1);if(e.code==='ArrowRight'||e.code==='KeyD')showSel(selIdx+1);if(e.code==='Enter')startGame(CHARS[selIdx].id,{});return}
   if(mode!=='game')return;
@@ -872,7 +1015,7 @@ function startGame(id,data){
   dogs.forEach(d=>d.m.g.position.copy(d.owner.pos).add(new THREE.Vector3(1,0,1)));
   portrait($('mePic'),pc);$('meName').textContent=pc.name;$('spName').textContent=pc.sp+(touchMode?'':' (K)');
   $('select').hidden=true;$('load').hidden=true;$('hud').hidden=false;$('touch').hidden=!touchMode;
-  mode='game';updObj();toast('Benvenuto a Novara, '+pc.name+'!');
+  updObj();if(data.x==null&&startCine(pc.id))return;mode='game';toast('Benvenuto a Novara, '+pc.name+'!');
 }
 function updObj(){$('obj').innerHTML=`Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`}
 
@@ -1002,6 +1145,11 @@ function loop(){
     for(let i=0;i<actors.length;i++)for(let j=i+1;j<actors.length;j++){const a=actors[i],b=actors[j];if(!a.alive||!b.alive)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz),m=a.r+b.r;if(d<m&&d>0){const k=(m-d)/2/d;a.pos.x-=dx*k;a.pos.z-=dz*k;b.pos.x+=dx*k;b.pos.z+=dz*k}}
     for(const d of dogs)d.update(dt);
     updateCamera(dt);updateHUD(dt);
+  }else if(mode==='cine'&&cine){
+    for(const n of npcs)npcAI(n,dt);
+    for(const a of npcs){tick(a,dt);if(a.alive)physics(a,dt);animate(a,dt,now)}
+    for(const d of dogs)if(d.owner!==player)d.update(dt);
+    cineUpdate(dt);
   }else if(mode==='intro'){
     for(const o of introSet){if(o.m)showcase(o.m,o.c,now,dt,scene);else{o.dog.g.position.y=Math.abs(Math.sin(now*4))*.12;dogAnim(o.dog,now*3,.3,dt)}}
     const hh=Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect),d=Math.max(6.8,5.2/Math.tan(hh)+1);
