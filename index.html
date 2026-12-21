@@ -181,12 +181,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #chatF input{flex:1;border:2px solid #e6d2ad;border-radius:10px;padding:10px 12px;font:500 16px Rubik;background:#fff;color:var(--ink);min-width:0}
 #chatF button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:0 16px;font:600 15px Rubik}
 #dlgText small.you{display:block;color:#8a7f70;font-size:13px;margin-bottom:4px}
-#aiBtn{pointer-events:auto;position:absolute;left:170px;top:128px;background:rgba(29,26,36,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:15px}
-#aiBox{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:grid;place-items:center}#aiBox[hidden]{display:none}
-#aiBox>div{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px 20px;width:min(460px,calc(100vw - 32px));font:400 15px Rubik,sans-serif}
-#aiBox h3{margin:0 0 8px;font:400 20px Bungee,sans-serif}#aiBox .small{font-size:13px;color:#6b6257}
-#aiBox input{width:100%;box-sizing:border-box;border:2px solid #e6d2ad;border-radius:10px;padding:10px;font:500 15px Rubik;margin:6px 0}
-#aiBox .row{display:flex;gap:8px;flex-wrap:wrap}#aiBox button{border:0;border-radius:10px;padding:9px 14px;font:600 14px Rubik;background:#efe3cc;color:var(--ink)}#aiBox #aiSave{background:var(--red);color:#fff}
+#scoreBtn{pointer-events:auto;position:absolute;left:170px;top:128px;background:rgba(29,26,36,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:15px}
+.scb{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:grid;place-items:center}.scb[hidden]{display:none}
+.scb .sc-in{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px 20px;width:min(440px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto;font:400 15px Rubik,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#scoreBox .sc-in{width:min(620px,calc(100vw - 28px))}
+.scb small{display:block;color:#8a7f70;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.scb h3{margin:2px 0 6px;font:400 22px Bungee,sans-serif}
+.sc-stars{font-size:38px;color:var(--gold);letter-spacing:4px;text-shadow:0 2px 0 #8a6a00;margin:2px 0 8px}
+.scb table{width:100%;border-collapse:collapse}.scb td{padding:6px 4px;border-bottom:1px solid #e6d7bd}
+#scoreCard td:nth-child(2){text-align:right;font-weight:700;font-variant-numeric:tabular-nums}#scoreCard td.mx{color:#9a8f80;font-size:13px;width:56px}
+.sc-tot{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;font:400 18px Bungee,sans-serif}.sc-tot b{font-size:28px;color:var(--red)}
+.sc-rec{background:var(--gold);color:#1d1a24;border-radius:8px;padding:6px 10px;font-weight:700;text-align:center;margin:6px 0}
+.scb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.scb button{border:0;border-radius:10px;padding:10px 14px;font:600 14px Rubik;background:#efe3cc;color:var(--ink)}.scb .sc-ok{background:var(--red);color:#fff}
+.scb kbd{background:rgba(0,0,0,.15);border-radius:4px;padding:0 5px;font:600 11px Rubik;margin-left:4px}
+.sc-head{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin:6px 0}.sc-head>div{background:#1d1a24;color:#fff;border-radius:12px;padding:8px 10px}.sc-head small{color:#bdb3a3}.sc-head b{font:400 16px Bungee,sans-serif;color:var(--gold)}
+.scb .small{font-size:13px;color:#6b6257;margin:6px 0}
+.sc-list td{font-size:14px;vertical-align:middle}.sc-list td small{text-transform:none;letter-spacing:0;font-size:12px}.sc-list .st{color:#d29b00;font-size:17px;white-space:nowrap}.sc-list .pt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.sc-list .tm{color:#8a7f70;font-size:12px;text-align:right}
+.sc-list tr.no{opacity:.55}.sc-list tr.th td{font-weight:700;color:#8a7f70;font-size:12px;text-transform:uppercase;border-bottom:2px solid #d8c6a5;padding-top:12px}
 .lab.spyt b{color:#ff6b6b}
 
 </style>
@@ -231,7 +242,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <canvas id="map" width="150" height="150"></canvas>
   <div id="obj"></div>
   <div id="hint"></div>
-  <div id="help">WASD muovi · Shift corri · Spazio salta · Click/J pugno · K speciale · E parla/entra · M mappa · N giorno/notte · U suoni · trascina per girare</div>
+  <div id="help">WASD muovi · Shift corri · Spazio salta · Click/J pugno · K speciale · E parla/entra · M mappa · N giorno/notte · U suoni · P punteggi · trascina per girare</div>
 </div>
 <div id="labels"></div>
 <div id="wanted" hidden></div>
@@ -2552,7 +2563,7 @@ const BOC={};
   const cands=[[-150,60],[-130,150],[150,-110],[-160,-60],[160,90],[-60,165],[60,-165],[-175,20],[175,-30]];let at=null;
   for(const [cx,cz] of cands){for(let r=0;r<40&&!at;r+=4)for(let a=0;a<6.28&&!at;a+=.5){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(ok(x,z))at=[x,z]}if(at)break}
   if(!at)at=[-150,60];
-  const [x,z]=at;BOC.x=x;BOC.z=z;BOC.L=16;BOC.W=3.6;zone('bocciodromo','Bocciodromo',x,z,13,'Bocciodromo');
+  const [x,z]=at;BOC.x=x;BOC.z=z;BOC.L=16;BOC.W=3.6;zone('bocciodromo','Bar Bocciodromo',x,z,15,'Bar Bocciodromo');
   gx.save();gx.setTransform(1,0,0,1,0,0);gx.fillStyle='#c9bba1';gx.fillRect((x-BOC.W/2-3.2+GS)*gk,(z-BOC.L/2-1.4+GS)*gk,(BOC.W+6.4)*gk,(BOC.L+2.8)*gk);gx.restore();groundTex.needsUpdate=true;
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);BOC.g=g;
   const sand=M('#c9ad7a',{roughness:1}),wood=M('#7a4d2a',{roughness:.8}),post=M('#5a5f66',{roughness:.5,metalness:.6}),roof=M('#2e6b4a',{roughness:.6,side:THREE.DoubleSide});
@@ -2566,6 +2577,7 @@ const BOC={};
   // colonne del tetto e panchine non si attraversano
   for(const s of [-1,1])addCol(x+s*(BOC.W/2+1.4),z,.25,BOC.L+1.2);
   for(const s of [-1,1])addCol(x+s*(BOC.W/2+2.3),z,.5,6);
+  buildBar(x,z);
 })();
 const bocBallG=new THREE.SphereGeometry(.107,20,14),pallG=new THREE.SphereGeometry(.04,14,10);
 const bocMat={red:M('#c8202e',{roughness:.25,metalness:.15}),blue:M('#1f4fb8',{roughness:.25,metalness:.15}),pal:M('#ffe14a',{roughness:.3,emissive:'#4a3a00'})};
@@ -2586,7 +2598,7 @@ function bocceStart(M_){const balls=[],grp=new THREE.Group();scene.add(grp);
       if(c.phase==='aim'){c.phase='power';c.pt=0;AU.ui()}else if(c.phase==='power'){c.throw('red',c.aim,c.pow)}},
     throw(team,aim,pow){const c=MINI,b={team,u:0,v:-BOC.L/2+.4,r:.107,m:c.mk(team)},sp=4.5+pow*9.5;b.vu=Math.sin(aim)*sp;b.vv=Math.cos(aim)*sp;c.balls.push(b);c.cur=b;c.phase='roll';AU.noise(.3,{f:400,q:.6,vol:.12,type:'lowpass'})},
     ai(){const c=MINI,p=c.pal,dv=p.v-(-BOC.L/2+.4),need=Math.sqrt(2*2.6*dv),pow=Math.max(0,Math.min(1,(need-4.5)/9.5+rnd(-.14,.14))),aim=Math.atan2(p.u,dv)+rnd(-.08,.08);
-      // a volte il nonno prova a bocciare la tua più vicina
+      // a volte l'ubriacone prova a bocciare la tua più vicina
       c.throw('blue',aim,pow)}};
   M_.cleanup=()=>{scene.remove(grp);MINI=null;miniHide()};
   // la Cumpa guarda dalla panchina
@@ -2607,24 +2619,24 @@ function bocceUpdate(M_,dt){const c=MINI;if(!c||c.kind!=='bocce')return;const te
         const o=(m-d)/2;a.u-=nu*o;a.v-=nv*o;b.u+=nu*o;b.v+=nv*o}}
     if(!moving){c.phase='done';c.wait=0}}
   else if(c.phase==='done'){c.wait+=dt;if(c.wait>.9){c.turn++;c.cur=null;c.wait=0;c.aim=0;c.pow=0;
-      if(c.turn>=c.order.length){bocceEnd(M_);return}c.phase='aim';if(c.order[c.turn]==='blue')say(M_.giver,pick(['Tocca ai nonni…','Occhio che questi sono forti!','Dai, sbagliate!']),2)}}
+      if(c.turn>=c.order.length){bocceEnd(M_);return}c.phase='aim';if(c.order[c.turn]==='blue')say(M_.giver,pick(['Tocca agli ubriaconi…','Questi tirano meglio da ubriachi!','Dai, sbagliate!','Ma ci vede doppio quello?']),2)}}
   for(const b of c.balls)b.m.position.copy(bocW(b.u,b.v)).setY(b.r+.08);
   // pannello
   const dist=t=>Math.min(9,...c.balls.filter(b=>b.team===t).map(b=>Math.hypot(b.u-c.pal.u,b.v-c.pal.v)));
-  const dr=dist('red'),db=dist('blue'),lead=dr<9||db<9?(dr<db?'<b style="color:#ff6b6b">Cumpa</b> più vicina':'<b style="color:#6fa8ff">Nonni</b> più vicini'):'';
+  const dr=dist('red'),db=dist('blue'),lead=dr<9||db<9?(dr<db?'<b style="color:#ff6b6b">Cumpa</b> più vicina':'<b style="color:#6fa8ff">Ubriaconi</b> più vicini'):'';
   const left=c.order.slice(c.turn).filter(t=>t==='red').length;
-  let h=`<h4>🎯 Bocciodromo · mano ${c.round}</h4><div class="mrow"><span>🔴 Cumpa ${c.score.red}</span><span>${lead}</span><span>🔵 Nonni ${c.score.blue}</span></div>`;
+  let h=`<h4>🎯 Bocciodromo · mano ${c.round}</h4><div class="mrow"><span>🔴 Cumpa ${c.score.red}</span><span>${lead}</span><span>🔵 Ubriaconi ${c.score.blue}</span></div>`;
   if(team==='red'&&c.phase==='aim')h+=`<p>Mira con <kbd>A</kbd>/<kbd>D</kbd> · <kbd>SPAZIO</kbd> per confermare (bocce rimaste: ${left})</p>`+bar(.5+c.aim/.44,[.48,.52],'#fff');
   else if(team==='red'&&c.phase==='power')h+=`<p>Potenza: premi <kbd>SPAZIO</kbd> al momento giusto</p>`+bar(c.pow,null,'#ffd23f');
-  else if(team==='blue'&&c.phase==='aim')h+='<p>Tocca ai nonni del bocciodromo…</p>';else h+='<p>La boccia rotola…</p>';
+  else if(team==='blue'&&c.phase==='aim')h+='<p>Tocca agli ubriaconi del bar… (hic!)</p>';else h+='<p>La boccia rotola…</p>';
   miniShow(h)}
 function bocceEnd(M_){const c=MINI,d=b=>Math.hypot(b.u-c.pal.u,b.v-c.pal.v);
   const reds=c.balls.filter(b=>b.team==='red').map(d).sort((a,b)=>a-b),blues=c.balls.filter(b=>b.team==='blue').map(d).sort((a,b)=>a-b);
   let win,pts;if(reds[0]<blues[0]){win='red';pts=reds.filter(x=>x<blues[0]).length}else{win='blue';pts=blues.filter(x=>x<reds[0]).length}
   c.score[win]+=pts;
-  if(win==='red'){AU.cheer();floatText(player.pos,'+'+pts+' punti!','#ffd23f',2.6)}else{AU.mfail();floatText(player.pos,'Punto ai nonni','#6fa8ff',2.6)}
-  if(c.score.red>=4){toast('Avete vinto il torneo del bocciodromo!',3.5);c.grp.parent&&setTimeout(()=>{if(mission===M_){M_.cleanup();M_.cleanup=null;mNext()}},1600);c.phase='end';return}
-  if(c.score.blue>=4){toast('I nonni vi hanno battuto… rivincita!',3.5);c.score={red:0,blue:0};c.round=0}
+  if(win==='red'){AU.cheer();floatText(player.pos,'+'+pts+' punti!','#ffd23f',2.6)}else{AU.mfail();floatText(player.pos,'Punto agli ubriaconi','#6fa8ff',2.6);drunkSay(pick(['Ahahah! Hic!','Offro io! …no.','Visto? Da ubriaco miro meglio!']))}
+  if(c.score.red>=4){perf(M_,'Bocce: '+c.score.red+' a '+c.score.blue+(c.lost?' · rivincite '+c.lost:''),(4-c.score.blue)*100-(c.lost||0)*100,400);toast('Avete vinto il torneo del bocciodromo!',3.5);c.grp.parent&&setTimeout(()=>{if(mission===M_){M_.cleanup();M_.cleanup=null;mNext()}},1600);c.phase='end';return}
+  if(c.score.blue>=4){toast('Gli ubriaconi vi hanno battuto… rivincita!',3.5);c.score={red:0,blue:0};c.round=0;c.lost=(c.lost||0)+1}
   // nuova mano
   setTimeout(()=>{if(MINI!==c)return;for(const b of c.balls)if(b!==c.pal)c.grp.remove(b.m);c.balls=[c.pal];c.pal.u=(Math.random()-.5)*1.4;c.pal.v=BOC.L/2-rnd(3.5,6);c.turn=0;c.phase='aim';c.round++;c.cur=null},2200);c.phase='wait'}
 
@@ -2642,7 +2654,7 @@ function gymUpdate(M_,dt){const c=MINI;c.x+=c.dir*c.spd*dt;if(c.x>1){c.x=1;c.dir
   const k=c.anim>0?Math.sin((1-c.anim/.55)*Math.PI):0;curl(player.m,k);curl(g.m,.5+.5*Math.sin(performance.now()/300));
   for(const m of [player.m,g.m])if(m.dumbs)m.dumbs.forEach(d=>d.visible=true);
   if(c.miss>=4){mFail('Abbru: «Troppi errori, oggi riposo!»');return}
-  if(c.reps>=c.need){say(g,'BESTIA! Dieci ripetizioni perfette!',3);mNext();return}
+  if(c.reps>=c.need){perf(M_,'Errori: '+c.miss,(4-c.miss)*100,400);say(g,'BESTIA! Dieci ripetizioni perfette!',3);mNext();return}
   miniShow(`<h4>💪 Palestra di Abbru</h4><div class="mrow"><span>Ripetizioni ${c.reps}/${c.need}</span><span>Errori ${c.miss}/4</span></div><p>Premi <kbd>SPAZIO</kbd> (o Pugno) quando il cursore è nel verde</p>`+bar(c.x,c.zone,'#fff'))}
 
 /* ================= CALISTHENICS CON NIGO: verticale in equilibrio ================= */
@@ -2658,7 +2670,7 @@ function caliUpdate(M_,dt){const c=MINI,g=M_.giver;c.t+=dt;player.mv.set(0,0);
     c.held+=dt;player.t.anim=.15;player.animType='hand';
     if(Math.abs(c.th)>.9){c.falls++;c.held=Math.max(0,c.held-4);c.down=1.4;player.t.anim=0;AU.hit();floatText(player.pos,'Caduto!','#ff6b6b',2.2);say(g,pick(['Su, riprova!','Polsi forti, sguardo tra le mani!','Il segreto è la pancia contratta.']),2)}}
   g.t.anim=.15;g.animType='hand';g.mv.set(0,0);
-  if(c.held>=c.need){player.t.anim=0;g.t.anim=0;say(g,'Verticale da campione! Lo dico pure nel mio libro di psicologia.',3.5);mNext();return}
+  if(c.held>=c.need){perf(M_,'Cadute: '+c.falls,(3-c.falls)*130,390);player.t.anim=0;g.t.anim=0;say(g,'Verticale da campione! Lo dico pure nel mio libro di psicologia.',3.5);mNext();return}
   caliPose();if(c.t>70){mFail('Nigo: «Abbiamo finito il tempo, domani si riprova!»');return}
   miniShow(`<h4>🤸 Verticale con Nigo</h4><div class="mrow"><span>Tenuta ${c.held.toFixed(1)}/${c.need}s</span><span>Cadute ${c.falls}</span><span>⏱ ${Math.max(0,70-c.t)|0}s</span></div><p>Riporta il cursore al centro con <kbd>A</kbd> (sinistra) e <kbd>D</kbd> (destra)${touchMode?' (o Pugno / Speciale)':''}</p>`+bar(.5+c.th/1.8,[.4,.6],Math.abs(c.th)>.6?'#ff6b6b':'#fff')+fill(c.held/c.need))}
 function caliPose(){if(MINI&&MINI.kind==='cali'&&MINI.down<=0){player.m.g.rotation.z=MINI.th*.55}}
@@ -2686,7 +2698,7 @@ function quizStart(M_,s){bringGiver(M_,1.8);const qs=QUIZ.slice().sort(()=>Math.
       c.fb=1.6}};
   M_.cleanup=()=>{MINI=null;miniHide();freeGiver(M_)};say(M_.giver,'Allora: sei domande, ne servono quattro giuste. Pronto?',3)}
 function quizUpdate(M_,dt){const c=MINI;player.mv.set(0,0);if(c.fb>0){c.fb-=dt;if(c.fb<=0){c.i++;c.last=''}}
-  if(c.i>=c.qs.length){if(c.ok>=4){mNext()}else{mFail('Youssef: «'+c.ok+' su 6… si ripassa e si riprova!»')}return}
+  if(c.i>=c.qs.length){if(c.ok>=4){perf(M_,'Risposte giuste: '+c.ok+'/6',c.ok*70,420);mNext()}else{mFail('Youssef: «'+c.ok+' su 6… si ripassa e si riprova!»')}return}
   const q=c.qs[c.i];miniShow(`<h4>📚 Studio con Youssef · domanda ${c.i+1}/${c.qs.length}</h4><div class="mrow"><span>Giuste ${c.ok}</span><span>Ne servono 4</span></div><p class="mq">${q.q}</p><div class="mopts">${q.o.map((o,i)=>`<button data-q="${i}"><kbd>${i+1}</kbd>${o.t}</button>`).join('')}</div>${c.last?`<p class="mfb">${c.last}</p>`:''}`)}
 
 /* ================= PEDINAMENTO CON MATHIAS ================= */
@@ -2707,10 +2719,10 @@ function spyAI(n,dt){const s=n.spy;n.mv.set(0,0);
   n.yaw=angLerp(n.yaw,Math.atan2(dx,dz),dt*5);n.mv.set(Math.sin(n.yaw)*3.1,Math.cos(n.yaw)*3.1)}
 function spyUpdate(M_,dt){const n=M_.sus;if(!n||!n.spy){mNext();return null}const s=n.spy,d=n.dist(player);
   const seen=s.lookT>0&&d<16&&player.moving>.5,close=d<5;
-  if(seen||close)s.sus+=dt*(close?.45:.8);else s.sus=Math.max(0,s.sus-dt*.12);
+  if(seen||close)s.sus+=dt*(close?.45:.8);else s.sus=Math.max(0,s.sus-dt*.12);s.max=Math.max(s.max||0,s.sus);
   if(s.sus>=1){say(n,'Ehi! Mi stai seguendo?!',3);mFail('Ti ha scoperto!');return null}
   if(d>45){mFail('L\'hai perso di vista…');return null}
-  if(s.i>=s.path.length){say(n,'Ecco a lei: 3 kg di gorgonzola, come d\'accordo.',4);toast('Mistero risolto: era il fornitore segreto di gorgonzola del bar!',4.5);mNext();return null}
+  if(s.i>=s.path.length){perf(M_,'Sospetto massimo: '+Math.round((s.max||0)*100)+'%',(1-(s.max||0))*400,400);say(n,'Ecco a lei: 3 kg di gorgonzola, come d\'accordo.',4);toast('Mistero risolto: era il fornitore segreto di gorgonzola del bar!',4.5);mNext();return null}
   miniShow(`<h4>🕵️ Pedinamento</h4><div class="mrow"><span>Distanza ${Math.round(d)} m</span><span>${s.lookT>0?'<b style="color:#ff6b6b">SI GIRA! Fermati!</b>':'Non ti ha visto'}</span></div><p>Resta tra 6 e 40 metri. Quando si gira, stai fermo.</p>`+fill(s.sus,s.sus>.6?'#ff6b6b':'#ffd23f'));
   return{x:n.pos.x,z:n.pos.z}}
 
@@ -2721,7 +2733,7 @@ function walkStart(M_,s){const d=dogs.find(d=>d.owner===M_.giver);if(!d){mNext()
   M_.cleanup=()=>{if(M_.dog){M_.dog.lead=null;M_.dog.mode=null}miniHide()};toast('Sesia ti segue: portala alle tappe sui Baluardi',3.5)}
 function walkUpdate(M_,dt){const d=M_.dog,q=M_.stops[M_.si],p=player.pos,dp=d.m.g.position;
   const near=Math.hypot(p.x-q[0],p.z-q[1])<4.5,dogNear=Math.hypot(dp.x-p.x,dp.z-p.z)<6;
-  if(near&&dogNear){M_.sniff+=dt;if(M_.sniff>2){M_.si++;M_.sniff=0;floatText(dp,pick(['Snif snif!','Bau!','Ha trovato un bastone!','Pipì strategica.']),'#fff',1.4);AU.pick();if(M_.si>=M_.stops.length){mNext();return null}}}else M_.sniff=0;
+  if(near&&dogNear){M_.sniff+=dt;if(M_.sniff>2){M_.si++;M_.sniff=0;floatText(dp,pick(['Snif snif!','Bau!','Ha trovato un bastone!','Pipì strategica.']),'#fff',1.4);AU.pick();if(M_.si>=M_.stops.length){perf(M_,'Tappe con Sesia: 4/4',150,150);mNext();return null}}}else M_.sniff=0;
   miniShow(`<h4>🐕 A spasso con Sesia</h4><div class="mrow"><span>Tappe ${M_.si}/${M_.stops.length}</span><span>${dogNear?'Sesia è con te':'<b style="color:#ff6b6b">Aspetta Sesia!</b>'}</span></div>${near?`<p>Sesia annusa…</p>`+fill(M_.sniff/2):''}`);
   return{x:q[0],z:q[1]}}
 function fetchStart(M_,s){const d=dogs.find(d=>d.owner===M_.giver);M_.dog=d;M_.got=0;M_.ball=null;bringGiver(M_,3);
@@ -2735,7 +2747,7 @@ function fetchUpdate(M_,dt){const d=M_.dog,b=M_.ball,dg=d.m.g.position;
     const tx=b.st==='mouth'?player.pos.x:b.x,tz=b.st==='mouth'?player.pos.z:b.z,dd=Math.hypot(tx-dg.x,tz-dg.z);
     if(b.st!=='fly'||dd>3){const a=Math.atan2(tx-dg.x,tz-dg.z);d.yaw=angLerp(d.yaw,a,dt*10);const sp=dd>1?12:0;dg.x+=Math.sin(d.yaw)*sp*dt;dg.z+=Math.cos(d.yaw)*sp*dt;resolve(dg,.3);d.walk+=dt*sp*2.2;d.m.g.rotation.y=d.yaw;dogAnim(d.m,d.walk,Math.min(1,sp/3),dt)}
     if(b.st==='ground'&&dd<.8){b.st='mouth';floatText(dg,'Presa!','#fff',1.2)}
-    if(b.st==='mouth'){d.m.head.getWorldPosition(b.m.position);b.m.position.y-=.05;if(Math.hypot(player.pos.x-dg.x,player.pos.z-dg.z)<1.6){scene.remove(b.m);M_.ball=null;M_.got++;d.mode=null;AU.pick();floatText(dg,'Bau! '+M_.got+'/3','#ffd23f',1.4);if(M_.got>=3){mNext();return}}}
+    if(b.st==='mouth'){d.m.head.getWorldPosition(b.m.position);b.m.position.y-=.05;if(Math.hypot(player.pos.x-dg.x,player.pos.z-dg.z)<1.6){scene.remove(b.m);M_.ball=null;M_.got++;d.mode=null;AU.pick();floatText(dg,'Bau! '+M_.got+'/3','#ffd23f',1.4);if(M_.got>=3){perf(M_,'Palline riportate: 3/3',150,150);mNext();return}}}
     else b.m.position.set(b.x,b.y,b.z)}
   miniShow(`<h4>🎾 Pallina per Sesia</h4><div class="mrow"><span>Riportate ${M_.got}/3</span></div><p>${M_.ball?'Sesia corre!':'Premi <kbd>E</kbd> (o Pugno) per lanciare la pallina'}</p>`)}
 
@@ -2766,7 +2778,7 @@ const MSTEP={
     update(M_,s,dt){if(!M_.inCar){const c=M_.car.position;if(Math.hypot(player.pos.x-c.x,player.pos.z-c.z)<3.4){M_.inCar=true;driveEnter(M_.car);say(M_.giver,'Trattamelo bene, eh!',2)}
         miniShow(`<h4>🏎️ Il BMW nero di Mario</h4><p>Raggiungi il BMW parcheggiato davanti all'officina</p>`);return{x:c.x,z:c.z}}
       M_.tl-=dt;const d=DRIVE;if(!d)return null;
-      if(d.pts>=s.goal){toast('DRIFT KING! '+Math.round(d.pts)+' punti',3.5);AU.cheer();driveExit();mNext();return null}
+      if(d.pts>=s.goal){perf(M_,'Tempo avanzato: '+Math.round(M_.tl)+' s',M_.tl*6,400);toast('DRIFT KING! '+Math.round(d.pts)+' punti',3.5);AU.cheer();driveExit();mNext();return null}
       if(M_.tl<=0){driveExit();mFail('Tempo scaduto: '+Math.round(d.pts)+' punti su '+s.goal);return null}
       miniShow(`<h4>🏎️ Drift col BMW nero</h4><div class="mrow"><span>Punti <b>${Math.round(d.pts)}</b>/${s.goal}</span><span>${d.comboT>0?'<b style="color:#ffd23f">DRIFT x'+(d.mul||1)+'</b>':''}</span><span>⏱ ${Math.max(0,M_.tl)|0}s</span></div>`+fill(d.pts/s.goal,'#ffd23f')+`<p>Freno a mano: <kbd>SPAZIO</kbd>${touchMode?' (Salta)':''} · in curva derapa e tieni il gas</p>`);return null}},
   gym:{start:gymStart,update(M_,s,dt){gymUpdate(M_,dt);return null}},
@@ -2781,6 +2793,83 @@ const MSTEP={
       miniShow(`<h4>👥 ${s.txt}</h4><p>${ok?'Tutta la Cumpa è con te':'<b style="color:#ffd23f">Aspetta gli altri, sono rimasti indietro</b>'}</p>`);
       if(d<4.5&&ok){mNext();return null}return t}},
   bocce:{start(M_){bocceStart(M_)},update(M_,s,dt){bocceUpdate(M_,dt);return null}}};
+
+/* ================= BAR BOCCIODROMO E I SUOI UBRIACONI ================= */
+function buildBar(cx,cz){
+  // il bar va su uno dei quattro lati del campo, dove c'è posto
+  // il bar va su un lato del campo, su prato libero (niente palazzi né strade)
+  const onGrass=(x,z)=>{const d=gx.getImageData(Math.round((x+GS)*gk),Math.round((z+GS)*gk),1,1).data;return d[1]>d[0]+8&&d[1]>d[2]+8};
+  const fits=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry);for(let i=-3.4;i<=3.4;i+=.85)for(let j=-2.4;j<=5.6;j+=.8){const px=x+i*c+j*s,pz=z-i*s+j*c;if(blocked(px,pz,.4)||!onGrass(px,pz))return false}return true};
+  let at=null;
+  for(const d of [11.5,13,15,17])for(const [ox,oz] of [[d,0],[-d,0],[0,BOC.L/2+d-4],[0,-BOC.L/2-d+4],[d,5],[-d,5],[d,-5],[-d,-5]]){if(at)break;const x=cx+ox,z=cz+oz,r=Math.abs(ox)>Math.abs(oz)?(ox>0?-Math.PI/2:Math.PI/2):(oz>0?Math.PI:0);if(fits(x,z,r))at=[x,z,r]}
+  if(!at)at=[cx-11.5,cz,Math.PI/2];
+  const [x,z,ry]=at;
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  const wall=M('#e8d9b5',{roughness:.9}),wood=M('#6b4226',{roughness:.7}),dark=M('#2a2420',{roughness:.8}),
+    green=M('#2f6b3a',{roughness:.25,metalness:.1,transparent:true,opacity:.92}),brown=M('#6a3b12',{roughness:.25,transparent:true,opacity:.92}),
+    white=M('#f2f2ee',{roughness:.6}),red=M('#b8262e',{roughness:.7}),yel=M('#f0c419',{roughness:.6});
+  mesh(B(5,.15,3.6),M('#9a8f80'),0,.075,0,g,false);
+  mesh(B(5,2.8,.15),wall,0,1.4,-1.75,g);for(const s of [-1,1])mesh(B(.15,2.8,3.6),wall,s*2.5,1.4,0,g);
+  mesh(B(5.6,.15,4.4),dark,0,2.88,.3,g);
+  mesh(B(4.4,1.05,.5),wood,0,.52,1.3,g);mesh(B(4.6,.07,.72),M('#3b2a1c',{roughness:.4}),0,1.08,1.3,g);
+  // scaffali con bottiglie
+  const bott=new THREE.CylinderGeometry(.045,.05,.3,10),neck=new THREE.CylinderGeometry(.018,.03,.1,8);
+  const bottle=(px,py,pz,par,mat)=>{part(bott,mat,px,py+.15,pz,par);part(neck,mat,px,py+.35,pz,par)};
+  for(const y of [1.35,1.85,2.35]){mesh(B(4.4,.05,.3),wood,0,y,-1.55,g);for(let i=0;i<14;i++)bottle(-2+i*.31,y+.03,-1.55,g,i%3?green:brown)}
+  for(let i=0;i<5;i++)bottle(-1.6+i*.75,1.12,1.25,g,i%2?green:brown);
+  // tendone a strisce
+  for(let i=0;i<8;i++){const a=mesh(B(.7,.04,1.3),i%2?white:red,-2.45+i*.7,2.55,2.35,g);a.rotation.x=.42}
+  const sg=mesh(new THREE.PlaneGeometry(4.6,.8),signMat('BAR BOCCIODROMO','#ffb347'),0,3.35,2.0,g,false);
+  // tavolini, sedie di plastica e casse di birra
+  const tops=new THREE.CylinderGeometry(.5,.5,.05,18),leg=new THREE.CylinderGeometry(.05,.05,.72,8),glass=new THREE.CylinderGeometry(.04,.035,.13,10);
+  const beer=M('#f2b632',{roughness:.2,transparent:true,opacity:.85});
+  for(const s of [-1,1]){const t=new THREE.Group();t.position.set(s*1.6,0,4.2);g.add(t);part(tops,white,0,.74,0,t);part(leg,white,0,.37,0,t);
+    for(let k=0;k<3;k++){const a=k*2.1+s,ch=new THREE.Group();ch.position.set(Math.cos(a)*.85,0,Math.sin(a)*.85);ch.rotation.y=-a+Math.PI/2;t.add(ch);
+      part(B(.42,.05,.42),white,0,.44,0,ch);part(B(.42,.45,.05),white,0,.68,-.2,ch);for(const u of [-1,1])for(const w of [-1,1])part(B(.04,.44,.04),white,u*.18,.22,w*.18,ch)}
+    bottle(.15,.76,.1,t,green);bottle(-.2,.76,-.1,t,brown);part(glass,beer,.05,.83,-.25,t);part(glass,beer,-.25,.83,.2,t)}
+  for(let k=0;k<3;k++)mesh(B(.55,.3,.38),yel,2.9,.15+k*.3,-1.2+(k%2)*.05,g);
+  // collisioni (il bar è girato di multipli di 90°)
+  const side=Math.abs(Math.sin(ry))>.5;addCol(x,z,side?3.8:5.2,side?5.2:3.8);
+  for(const s of [-1,1]){const p=new THREE.Vector3(s*1.6,0,4.2).applyAxisAngle(new THREE.Vector3(0,1,0),ry);addCol(x+p.x,z+p.z,1.1,1.1)}
+  const w=(lx,lz)=>new THREE.Vector3(lx,0,lz).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(new THREE.Vector3(x,0,z));
+  BOC.bar={x,z,ry,g,homes:[w(-1.3,2.1),w(.9,2.2),w(2.6,4.2),w(-2.7,3.6)]};
+}
+
+const DRUNK_NAMES=['Gino il Fiasco','Tonino Grappa','Sig. Bruno','Il Ragioniere'];
+const DRUNK_LINES=['Hic!','Un altro bianchino!','Io a bocce ero campione… nel \'92.','Barista! Segna sul conto.','Siete in due o in quattro? Hic!','Questa è l\'ultima. Giuro.','Ma la Cupola si muove o sono io?','Ehi giovani! Una partita a bocce?','Il Novara torna in serie A, ve lo dico io!','Hic… scusate.','Offro io! …domani.'];
+function drunkDefs(){return DRUNK_NAMES.map((name,i)=>{const id='drunk'+i;
+  LOOKS[id]={sx:[1.02,.94,.98,1.05][i],sy:[.95,.97,.93,.99][i],hair:i===2?'riga':null,skin:'light',tint:['#f0b8a0','#e8a890','#f2c4a8','#e9b39a'][i]};
+  OUTFIT[id]={top:{k:['tee','shirt','suit','hoodie'][i],col:['#7a2e2e','#5d6d7e','#4a3b2c','#3c4a2e'][i],t:.014,loose:.006},bot:{k:i===2?'suit':'chino',col:['#3b3b3b','#5a4a36','#2a2f3d','#454545'][i],t:.011},
+    shoes:{col:'#3a2a1a',sole:'#1a1a1a',acc:'#3a2a1a',formal:i===2,boot:false}};
+  return {id,name,ped:true,drunk:true,shirt:'#888',pants:'#444',shoes:'#222',hair:'#8a8a8a',glasses:i===3,h:1,w:1.08,st:[3,3,3,3],hp:60,speed:2.4,
+    dlg:{fight:'Ehi! Hic! Fatti sotto!',beaten:['Ahia… barista, un altro…'],gloat:'',greet:[]}}})}
+const bottleGeo=new THREE.CylinderGeometry(.035,.04,.24,8),bottleMat=M('#2f6b3a',{roughness:.25,transparent:true,opacity:.9});
+function drunksEnsure(){if(!BOC.bar||!player)return false;if(BOC.drunks&&BOC.drunks.length&&actors.includes(BOC.drunks[0]))return true;
+  if(BOC.drunks)BOC.drunks.forEach(d=>{d.remove();d.bottle&&scene.remove(d.bottle)});
+  BOC.drunks=drunkDefs().map((c,i)=>{const a=new Actor(c,false);a.lab.classList.add('ped');a.drunk=true;actors.push(a);const h=BOC.bar.homes[i];a.pos.set(h.x,0,h.z);a.home=h;a.ph=Math.random()*6;a.state='wander';
+    a.bottle=new THREE.Mesh(bottleGeo,bottleMat);a.bottle.castShadow=true;scene.add(a.bottle);a.dt0=rnd(4,9);return a});return true}
+function drunkSay(t){if(!BOC.drunks)return;const near=BOC.drunks.filter(d=>d.alive&&d.dist(player)<30);if(near.length)say(pick(near),t,2.6)}
+function drunkAI(n,dt){const tm=n.t;n.mv.set(0,0);n.ph+=dt;
+  if(!n.alive){tm.ko-=dt;if(tm.ko<=0){n.state='wander';n.hp=n.max;say(n,'Hic… dov\'ero?',2)}return}
+  if(tm.stun>0)return;
+  const dp=n.dist(player);
+  if(n.state==='flee'){tm.flee-=dt;if(tm.flee<=0)n.state='wander';const a=Math.atan2(n.pos.x-player.pos.x,n.pos.z-player.pos.z);n.yaw=angLerp(n.yaw,a,dt*4);n.mv.set(Math.sin(n.yaw)*2.2,Math.cos(n.yaw)*2.2);return}
+  // a bocce guardano il campo e commentano
+  const boc=MINI&&MINI.kind==='bocce';
+  if(dp<7&&!boc&&tm.say<=0&&Math.random()<dt*.35)say(n,pick(DRUNK_LINES),2.8);
+  if(boc&&tm.say<=0&&Math.random()<dt*.06)say(n,pick(['Tira dritto! Hic!','Corto! Corto!','Ai miei tempi…','Questa la vinciamo noi!','Bevo per la vittoria!']),2.4);
+  const h=n.home,dh=Math.hypot(h.x-n.pos.x,h.z-n.pos.z);
+  if(!n.dest&&(dh>4||Math.random()<dt*.12))n.dest=dh>4?[h.x,h.z]:[h.x+rnd(-1.8,1.8),h.z+rnd(-1.8,1.8)];
+  if(n.dest){const dx=n.dest[0]-n.pos.x,dz=n.dest[1]-n.pos.z,d=Math.hypot(dx,dz);if(d<.5){n.dest=null;return}
+    // passo storto: zig-zag ubriaco
+    const a=Math.atan2(dx,dz)+Math.sin(n.ph*2.3)*.7;n.yaw=angLerp(n.yaw,a,dt*3);n.mv.set(Math.sin(n.yaw)*.95,Math.cos(n.yaw)*.95)}
+  else{const tgt=boc?{x:BOC.x,z:BOC.z}:player.pos;if(boc||dp<6)n.yaw=angLerp(n.yaw,Math.atan2(tgt.x-n.pos.x,tgt.z-n.pos.z)+Math.sin(n.ph)*.3,dt*2)}}
+function drunkPose(n,dt){const m=n.m;m.g.rotation.z=Math.sin(n.ph*1.3)*.07+Math.sin(n.ph*.47)*.04;m.g.rotation.x=Math.sin(n.ph*.9)*.04;
+  n.dt0-=dt;let sip=0;if(n.dt0<0){sip=Math.sin(Math.min(1,-n.dt0/2.2)*Math.PI);if(n.dt0<-2.2)n.dt0=rnd(5,10)}
+  if(n.alive)try{aimArm(m,-1,-.1,-1+sip*1.4,.15+sip*.6,-.05,-.6+sip*1.9,.5+sip*.2)}catch(e){}
+  if(n.bottle&&m.bones&&m.bones.hand_r){m.bones.hand_r.getWorldPosition(n.bottle.position);n.bottle.position.y-=.02;n.bottle.rotation.set(sip*2.2,n.yaw,0);n.bottle.visible=n.alive}}
+{const _pu=pedsUpdate;pedsUpdate=function(dt){_pu(dt);if(drunksEnsure())for(const d of BOC.drunks)drunkAI(d,dt)}}
+{const _an=animate;animate=function(a,dt,now){_an(a,dt,now);if(a.drunk)drunkPose(a,dt)}}
 
 /* ================= FILMATI: generatore per i dialoghi a due e scene con tutta la Cumpa ================= */
 function timeLines(ls){let t=0;return ls.map(([w,txt])=>{const l=[t,w,txt];t+=Math.max(2.3,txt.length/17+.9);return l})}
@@ -2854,10 +2943,10 @@ Object.assign(MISS,{
     pitch:'Oggi ho la videochiamata di lavoro e Sesia deve uscire. La porti tu a fare il giro dei Baluardi? Poi giocate con la pallina.',ok:'Tienila vicina, che se vede un gatto addio.',
     done:'È stanchissima e felicissima. Sesia ti ha appena promosso a zio ufficiale.',
     steps:[{t:'walkdog',txt:'Porta Sesia alle tappe sui Baluardi',n:4},{t:'fetch',txt:'Lancia la pallina a Sesia (E)',n:3},{t:'npc',txt:'Riporta Sesia da Emmanuel'}]},
-  cumpa_bocce:{giver:['gabriele','mario','abbru'],title:'Torneo al bocciodromo',group:1,
-    pitch:'I nonni del bocciodromo ci hanno sfidato. Hanno scommesso la cena! Raduna tutta la Cumpa e andiamo a vincere.',ok:'Chiama tutti, ci vediamo al bocciodromo. La cena la pagano loro.',
-    done:'Cena pagata dai nonni! Leggende del bocciodromo.',
-    steps:[{t:'gather',txt:'Raduna tutta la Cumpa'},{t:'meet',txt:'Tutti al bocciodromo',at:'bocciodromo'},{t:'bocce',txt:'Vinci la sfida a bocce (4 punti)'}]},
+  cumpa_bocce:{giver:['gabriele','mario','abbru'],title:'Sfida al Bar Bocciodromo',group:1,
+    pitch:'Gli ubriaconi del Bar Bocciodromo ci hanno sfidato a bocce. Chi perde paga il giro! Raduna tutta la Cumpa e andiamo a vincere.',ok:'Chiama tutti, ci vediamo al bocciodromo. Il giro lo pagano loro.',
+    done:'Giro pagato dagli ubriaconi! Leggende del Bar Bocciodromo.',
+    steps:[{t:'gather',txt:'Raduna tutta la Cumpa'},{t:'meet',txt:'Tutti al Bar Bocciodromo',at:'bocciodromo'},{t:'bocce',txt:'Vinci la sfida a bocce (4 punti)'}]},
   cumpa_foto:{giver:['mathias','emmanuel','youssef'],title:'La foto della Cumpa',group:1,
     pitch:'Non abbiamo neanche una foto tutti insieme. Inaccettabile. Raduna la Cumpa sotto la Cupola di San Gaudenzio.',ok:'Io porto la macchina fotografica, voi portate le facce belle.',
     done:'Questa la stampo e la metto in salotto.',
@@ -2881,13 +2970,13 @@ Object.assign(MCS,{
     end:genCine([['g','Promosso! Mi sa che l\'esame lo passi tu al posto mio.'],['p','Ci provo, ma non ho studiato niente.'],['g','Nessuno studia niente. Tieni, una chiavetta con tutti gli appunti. Criptata.'],['',RWD]],(c,P,G,t)=>{if(t>2&&t<5)MC.type(G,t)})},
   ema_walk:{start:genCine([['g','{p}! Ti prego, ho una call tra cinque minuti.'],['p','E Sesia?'],['g','Esatto. Deve uscire. Giro dei Baluardi e un po\' di pallina.'],['g','Non darle da mangiare. Anche se ti guarda così.']]),
     end:genCine([['g','Eccola! Guarda come scodinzola.'],['p','Ha riportato la pallina tre volte. Quasi.'],['g','Per Sesia quasi è già un record. Grazie, sei ufficialmente zio.'],['',RWD]])},
-  cumpa_bocce:{start:genCine([['g','{p}, emergenza. I nonni del bocciodromo ci hanno sfidato.'],['p','E cosa c\'è in palio?'],['g','La cena. E l\'onore della Cumpa.'],['g','Chiama tutti. Al bocciodromo vinciamo noi.']])},
+  cumpa_bocce:{start:genCine([['g','{p}, emergenza. Gli ubriaconi del Bar Bocciodromo ci hanno sfidato a bocce.'],['p','Quelli che stanno lì dalle dieci di mattina?'],['g','Proprio loro. Chi perde paga il giro a tutto il bar.'],['g','Chiama tutti. Da sobri vinciamo noi.']])},
   cumpa_foto:{start:genCine([['g','Ho controllato: non esiste una foto della Cumpa al completo.'],['p','Davvero? Neanche una?'],['g','Nessuna. Mario fuma in tutte, Abbru si flette in tutte.'],['g','Raduna tutti sotto la Cupola. Stavolta la facciamo bene.']])},
   cumpa_serata:{start:genCine([['g','Stasera si esce. Tutti insieme.'],['p','Anche Youssef?'],['g','Anche Youssef. Gli spegniamo il computer di nascosto.'],['g','Raduna la Cumpa, ci vediamo davanti al Baluardo Club.']],(c,P,G,t)=>{if(t>6)play(G,'Dance_Loop',{fade:.3})})}});
 
 // scene finali con tutta la Cumpa
 Object.assign(GCS,{
-  cumpa_bocce:{end:{cheer:12,lines:[['gabriele','Abbiamo vinto! I nonni sono senza parole.'],['mario','Ho visto bocciare gente per quarant\'anni. Mai così.'],['nigo','Psicologicamente erano già battuti quando siamo arrivati.'],['mathias','Il nonno con la coppola barava. L\'ho visto. Ma abbiamo vinto lo stesso.'],['p','Stasera si mangia gratis!'],['abbru','Io ordino doppia porzione di proteine.'],['',RWD]]}},
+  cumpa_bocce:{end:{cheer:12,lines:[['gabriele','Abbiamo vinto! Il giro lo pagano loro.'],['mario','Ho visto bocciare gente per quarant\'anni. Mai così.'],['nigo','Psicologicamente erano già battuti. Vedevano due pallini.'],['mathias','Quello con la coppola barava. L\'ho visto. Ma abbiamo vinto lo stesso.'],['p','Barista! Il conto a quei signori.'],['abbru','Per me un succo. Domani ho gambe.'],['',RWD]]}},
   cumpa_foto:{end:{photo:true,lines:[['mathias','Allora: Abbru davanti, Mario dietro, che è alto.'],['abbru','Posso fare la posa del bicipite?'],['mario','Posso spegnere la sigaretta dopo la foto?'],['emmanuel','Sesia vuole stare in mezzo.'],['youssef','Ho messo l\'autoscatto. Dieci secondi.'],['gabriele','Questa foto tra vent\'anni vale oro.'],['p','Tutti a dire… CUMPA!'],['',RWD]]}},
   cumpa_serata:{end:{night:1,dance:9,lines:[['nigo','Eccoci! Il Baluardo Club è nostro.'],['youssef','Ho hackerato la playlist. Solo pezzi buoni.'],['gabriele','Offro io il primo giro. Solo il primo, eh.'],['p','Si balla!'],['',RWD]]}}});
 for(const k in GCS){const e=GCS[k].end;if(e)e.all=false}
@@ -2932,25 +3021,9 @@ const BANTER=[
   ['nigo','emmanuel','Emmanuel, lo sai che i cani capiscono le emozioni?','Lo so. Sesia capisce anche quando ho fame.']];
 
 /* ================= CHAT LIBERA: scrivi tu e l'amico risponde ================= */
-const CHAT={},AIKEY_LS='cumpa_ai_key';let chatBusy=false,chatMode=false;
-const aiKey=()=>localStorage.getItem(AIKEY_LS)||'';
-const PERSONA={
-  nigo:'Basso e muscoloso, fa la verticale ovunque, legge libri di psicologia e cita frasi motivazionali. Gentile ma permaloso se lo provochi sulla statura.',
-  youssef:'Ragazzo di origine marocchina, nerd del computer, programmatore. Battute da informatico, parla di codice, Linux, Wi-Fi. Ama il kebab.',
-  emmanuel:'Ragazzo nero con gli occhiali, calmissimo e affettuoso. Ha un cane, Sesia, di cui parla sempre. Pulisce spesso gli occhiali.',
-  mathias:'Grande osservatore, nota ogni dettaglio, conta le cose, fa previsioni. Parla in modo misterioso e preciso.',
-  mario:'Alto, magro, pelato, occhiali, fuma. Meccanico, ha un\'officina e un BMW nero che adora. Parla di motori, frasi brevi, un po\' brontolone.',
-  gabriele:'Pelato, pensa sempre a soldi, case e investimenti immobiliari. Fa conti continuamente, un po\' tirchio ma simpatico.',
-  abbru:'Occhiali, fissato con la palestra, proteine, bicipiti e cardio. Entusiasta, motiva tutti ad allenarsi.'};
-function sysPrompt(c){const others=CHARS.filter(x=>x.id!==c.id).map(x=>x.name+' ('+PERSONA[x.id].split('.')[0]+')').join('; ');
-  return `Sei ${c.name}, un personaggio del videogioco «La Cumpa», ambientato a Novara (Piemonte). La Cumpa è un gruppo di sette amici: ${c.name} e ${others}.
-Il tuo carattere: ${PERSONA[c.id]}
-Stai parlando a voce, per strada a Novara, con il tuo amico ${player.c.name}, che fa parte della Cumpa. Missioni fatte insieme finora: ${missDone.size}.
-Rispondi sempre in italiano informale, da amico, nel tuo stile. Massimo due o tre frasi brevi, senza elenchi, senza emoji in eccesso, senza azioni tra asterischi.
-Puoi citare luoghi veri di Novara (Cupola di San Gaudenzio, Duomo, Broletto, Castello Visconteo, Baluardi, Parco dell'Allea, stazione, stadio Silvio Piola) e cose novaresi come gorgonzola, biscottini di Novara, paniscia.
-Resta nel personaggio. Il gioco è per tutti: niente volgarità pesanti, niente contenuti offensivi. Se ti chiedono cose fuori luogo, cambia discorso con una battuta.`}
-// risposte senza IA: parole chiave + carattere del personaggio
+let chatBusy=false,chatMode=false;try{localStorage.removeItem('cumpa_ai_key')}catch(e){}
 const TOPICS=[
+  ['bocce',/bocce|bocciodromo|ubriac|nonni/],
   ['saluto',/\b(ciao|ehi|hey|we|uè|ue|salve|buongiorno|buonasera|yo)\b/],
   ['stato',/come (stai|va|butta)|tutto (bene|ok)|che fai|cosa fai/],
   ['grazie',/grazie|gentile|sei un grande|ti voglio bene/],
@@ -2964,7 +3037,6 @@ const TOPICS=[
   ['fumo',/fum|sigarett|accendino/],
   ['cibo',/fame|mangi|gorgonzola|biscott|paniscia|pizza|kebab|panino|cena|pranzo|caff[eè]|birra/],
   ['novara',/novara|cupola|gaudenzio|duomo|castello|broletto|baluard|allea|stazione|piola/],
-  ['bocce',/bocce|bocciodromo|nonni/],
   ['psicologia',/psicolog|libro|leggere|ansia|triste|felice|emozion|stress/],
   ['missione',/missione|aiut|favore|cosa (posso|devo) fare|serve una mano/],
   ['amico',/nigo|youssef|emmanuel|\bema\b|mathias|mario|gabriele|gabri|abbru/],
@@ -2989,7 +3061,7 @@ const BRAIN={
   mathias:{saluto:['{p}. Ti ho visto arrivare.'],stato:['Bene. Sto osservando.','Tutto sotto controllo. Quasi tutto.'],grazie:['L\'avevo previsto.'],insulto:['Lo sapevo che l\'avresti detto.','Interessante. La tua voce è salita di due toni.'],
     cane:['Sesia ha nascosto un osso sotto la terza panchina dell\'Allea. Non dirlo a Emmanuel.'],soldi:['Gabriele ha controllato il portafoglio quattro volte oggi.'],palestra:['Abbru ha fatto 214 passi in più di ieri.'],verticale:['Nigo cade sempre a sinistra. Ho le statistiche.'],
     computer:['Youssef ha due computer accesi anche quando dorme.'],auto:['Il BMW di Mario ha un graffio sul paraurti. Lui non lo sa ancora.'],fumo:['Mario è alla sigaretta numero otto. Le conto.'],cibo:['Il bar della Cupola ha cambiato fornitore di gorgonzola. L\'ho notato.'],
-    novara:['Sulla Cupola oggi ci sono undici piccioni. Ieri erano dieci.'],bocce:['Il nonno con la coppola al bocciodromo bara. Ne sono quasi certo.'],psicologia:['Stai bene? Hai toccato il naso due volte. Segno di pensieri.'],missione:['Ho qualcosa da osservare insieme a te. Parliamone.'],amico:['Della Cumpa so tutto. Davvero tutto.'],amore:['Ho notato come guardi una certa persona. Non dico chi.'],
+    novara:['Sulla Cupola oggi ci sono undici piccioni. Ieri erano dieci.'],bocce:['Al Bar Bocciodromo c\'è uno con la coppola che bara a bocce. Ne sono quasi certo.'],psicologia:['Stai bene? Hai toccato il naso due volte. Segno di pensieri.'],missione:['Ho qualcosa da osservare insieme a te. Parliamone.'],amico:['Della Cumpa so tutto. Davvero tutto.'],amore:['Ho notato come guardi una certa persona. Non dico chi.'],
     domanda:['Risposta breve: sì. Risposta lunga: dipende da cosa hai notato tu.'],x:['Interessante. Me lo segno.','Mh. Hai le scarpe slacciate, comunque.','Lo avevo già notato.']},
   mario:{saluto:['Ué {p}. Che c\'è da aggiustare?'],stato:['Stanco. Ho le mani nere fino ai gomiti.','Bene, il BMW parte al primo colpo. È quello che conta.'],grazie:['Ma va, figurati.'],insulto:['Guarda che ti smonto come una Panda.','Ti passo sopra col BMW. Piano, però.'],
     cane:['Sesia una volta si è addormentata nel bagagliaio della Panda.'],soldi:['I soldi? Finiscono tutti in pezzi di ricambio.'],palestra:['La mia palestra è sollevare motori.'],verticale:['Nigo a testa in giù, io sotto le macchine. Siamo simili.'],
@@ -2999,7 +3071,7 @@ const BRAIN={
   gabriele:{saluto:['{p}! Hai visto quanto costano le case in centro?'],stato:['Bene, sto facendo due conti.','Benissimo, ho risparmiato due euro sul caffè.'],grazie:['Prego. Questo è gratis. Il prossimo no.'],insulto:['Ehi, questo ti costa una commissione.','Rispetto, prego. Sono un futuro proprietario terriero.'],
     cane:['Emmanuel spende più in crocchette che io in affitto.'],soldi:['Mattone, {p}. Il mattone non tradisce mai.','Ho calcolato che se compro un monolocale adesso, nel 2045 sono ricco.'],palestra:['Abbru spende 80 euro al mese di proteine. Investimento sbagliato.'],verticale:['Nigo sa stare a testa in giù. Io so far stare in piedi un mutuo.'],
     computer:['Youssef mi deve fare un sito. Gratis, spero.'],auto:['Il BMW di Mario consuma come un condominio.'],fumo:['Mario spende in sigarette quanto una rata del mutuo.'],cibo:['Pranzo al sacco, si risparmia. Il gorgonzola però lo compro.'],
-    novara:['Vicino alla Cupola un attico costa una fortuna. Ma vale tutto.'],bocce:['Al bocciodromo ho scommesso la cena con i nonni. Dobbiamo vincere.'],psicologia:['Nigo dice che sono ansioso per i soldi. Ha ragione, ma costa poco ammetterlo.'],missione:['Ho un affare per le mani. Parliamone.'],amico:['La Cumpa è il mio investimento migliore. Rendimento altissimo.'],amore:['L\'amore è bello, ma hai visto i prezzi dei ristoranti?'],
+    novara:['Vicino alla Cupola un attico costa una fortuna. Ma vale tutto.'],bocce:['Ho scommesso un giro di birre con gli ubriaconi del bocciodromo. Non posso perdere soldi così.'],psicologia:['Nigo dice che sono ansioso per i soldi. Ha ragione, ma costa poco ammetterlo.'],missione:['Ho un affare per le mani. Parliamone.'],amico:['La Cumpa è il mio investimento migliore. Rendimento altissimo.'],amore:['L\'amore è bello, ma hai visto i prezzi dei ristoranti?'],
     domanda:['Dipende. Quanto mi costa rispondere?'],x:['Interessante. Ci si può guadagnare?','Ok, segno tutto sul quaderno.','Mh, bell\'idea. Facciamo a metà?']},
   abbru:{saluto:['Ué {p}! Oggi braccia o gambe?'],stato:['Gonfio! Ho appena finito petto.','Bene, sto al quinto pasto della giornata.'],grazie:['Grazie a te, campione!'],insulto:['Ripetilo dopo cento flessioni.','Questo mi motiva. Grazie.'],
     cane:['Sesia ha delle zampe posteriori incredibili. Fa squat naturali.'],soldi:['I soldi li spendo in proteine. Investimento sul corpo.'],palestra:['La palestra è la mia seconda casa. Anzi, la prima.','Dai, vieni ad allenarti con me! Ti trasformo in due mesi.'],verticale:['Nigo fa le verticali, io gli faccio da spotter.'],
@@ -3012,43 +3084,75 @@ function localReply(c,text){const t=' '+text.toLowerCase()+' ',B=BRAIN[c.id];let
   if(topic!=='x'&&!GENERIC.includes(topic)&&hit.includes('saluto'))return (pick(B.saluto).split(/[.!?]/)[0]+'! '+pick(B[topic])).replace(/\{p\}/g,player.c.name);
   if(topic==='amico'){const f=CHARS.find(x=>x.id!==c.id&&new RegExp(x.name.toLowerCase().slice(0,4)).test(t));if(f){const line=pick(f.dlg.gossip);return Math.random()<.5?line:'Ah, '+f.name+'? '+pick(B.x)}}
   return pick(B[topic]).replace(/\{p\}/g,player.c.name)}
-async function aiReply(c,hist){const key=aiKey();if(!key)return null;
-  const body={model:'claude-opus-5-5',max_tokens:2000,output_config:{effort:'low'},fallbacks:'default',system:sysPrompt(c),messages:hist};
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
-  const data=await r.json().catch(()=>null);
-  if(!r.ok){const e=new Error((data&&data.error&&data.error.message)||('HTTP '+r.status));e.status=r.status;throw e}
-  if(data.stop_reason==='refusal')return{text:null,content:null};
-  const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();return{text,content:data.content}}
 function chatOpen(){const n=dlgNpc;if(!n)return;chatMode=true;$('chatF').hidden=false;$('dlgOpts').innerHTML='<button data-k="chatx"><kbd>Esc</kbd>Basta chiacchiere</button>';
-  $('dlgText').textContent=aiKey()?P(pick(n.c.dlg.greet))+' (Scrivi quello che vuoi.)':P(pick(n.c.dlg.greet))+' Dimmi tutto.';
+  $('dlgText').textContent=P(pick(n.c.dlg.greet))+' Dimmi tutto.';
   const i=$('chatIn');i.value='';i.placeholder='Scrivi a '+n.c.name+'…';setTimeout(()=>i.focus(),30)}
 function chatClose(){chatMode=false;$('chatF').hidden=true;$('chatIn').blur()}
 async function chatSend(){const n=dlgNpc,i=$('chatIn'),txt=i.value.trim();if(!n||!txt||chatBusy)return;i.value='';chatBusy=true;
-  const c=n.c,H=CHAT[c.id]||(CHAT[c.id]=[]);if(H.length>=24)H.length=0;H.push({role:'user',content:txt});
   const you=document.createElement('small');you.className='you';you.textContent=player.c.name+': '+txt;
   $('dlgText').textContent='';$('dlgText').append(you,document.createTextNode('…'));
-  let reply=null,content=null;
-  try{const r=await aiReply(c,H);if(r){reply=r.text;content=r.content}}catch(e){console.warn(e);if(e.status===400&&H.length>1){H.splice(0,H.length-1);try{const r=await aiReply(c,H);if(r){reply=r.text;content=r.content}}catch(e2){}}
-    if(!reply&&(e.status===401||e.status===403))toast('Chiave IA non valida: rispondo senza IA',3)}
-  if(!reply){reply=localReply(c,txt);content=null}
-  H.push({role:'assistant',content:content&&content.length?content:reply});
-  chatBusy=false;if(dlgNpc!==n)return;$('dlgText').textContent='';$('dlgText').append(you,document.createTextNode(reply));say(n,reply.length>90?reply.slice(0,88)+'…':reply,4);AU.ui()}
-// interfaccia: campo di testo nel dialogo e impostazioni IA
+  await new Promise(r=>setTimeout(r,450+Math.random()*350));
+  const reply=localReply(n.c,txt);chatBusy=false;if(dlgNpc!==n)return;$('dlgText').textContent='';$('dlgText').append(you,document.createTextNode(reply));say(n,reply.length>90?reply.slice(0,88)+'…':reply,4);AU.ui()}
+// interfaccia: campo di testo nel dialogo
 (()=>{const f=document.createElement('form');f.id='chatF';f.hidden=true;f.innerHTML='<input id="chatIn" autocomplete="off" maxlength="220"><button type="submit">Invia</button>';$('dlgText').after(f);
   f.addEventListener('submit',e=>{e.preventDefault();chatSend()});
   $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){chatClose();dlgLine(P(pick(dlgNpc.c.dlg.how)))}});
   $('chatIn').addEventListener('keyup',e=>e.stopPropagation());
-  const b=document.createElement('button');b.id='aiBtn';b.title='Chat con l\'IA';b.textContent='🤖';$('sndBtn').after(b);
-  const box=document.createElement('div');box.id='aiBox';box.hidden=true;box.innerHTML=`<div><h3>🤖 Chat con l'IA</h3>
-  <p>Nei dialoghi scegli <b>«💬 Scrivi tu»</b> e scrivi quello che vuoi: l'amico ti risponde.</p>
-  <p>Senza chiave rispondono con frasi già pronte, scelte in base a quello che scrivi. Con una chiave API di Anthropic rispondono davvero, con l'IA di Claude, ognuno col suo carattere.</p>
-  <p class="small">La chiave resta solo in questo browser e viene mandata solo ad api.anthropic.com. Ogni messaggio ha un piccolo costo sul tuo account Anthropic.</p>
-  <input id="aiKeyIn" type="password" placeholder="Chiave API (sk-ant-…)" autocomplete="off"><div class="row"><button id="aiSave">Salva</button><button id="aiDel">Rimuovi chiave</button><button id="aiClose">Chiudi</button></div><p id="aiState" class="small"></p></div>`;document.body.appendChild(box);
-  const st=()=>$('aiState').textContent=aiKey()?'Stato: IA attiva ✅':'Stato: risposte senza IA';
-  b.onclick=()=>{box.hidden=false;$('aiKeyIn').value='';st()};$('aiClose').onclick=()=>box.hidden=true;
-  $('aiSave').onclick=()=>{const v=$('aiKeyIn').value.trim();if(v){localStorage.setItem(AIKEY_LS,v);$('aiKeyIn').value=''}st()};
-  $('aiDel').onclick=()=>{localStorage.removeItem(AIKEY_LS);st()};
-  box.addEventListener('keydown',e=>e.stopPropagation());})();
+})();
+
+/* ================= PUNTEGGI E RIEPILOGO MISSIONI ================= */
+const SC_LS='cumpaPunti';
+const scLoad=()=>{try{return JSON.parse(localStorage.getItem(SC_LS))||{}}catch(e){return{}}};
+const scSave=o=>{try{localStorage.setItem(SC_LS,JSON.stringify(o))}catch(e){}};
+function perf(M_,label,pts,max){(M_.perf||(M_.perf=[])).push([label,Math.max(0,Math.min(max,Math.round(pts))),max])}
+const scT=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const RANKS=[[0,'Turista a Novara'],[5,'Novarese DOC'],[12,'Amico della Cumpa'],[22,'Veterano dei Baluardi'],[32,'Leggenda di Novara'],[42,'Re della Cumpa']];
+function scoreOf(M_){const secs=(performance.now()-(M_.t0||performance.now()))/1000;
+  const rows=[['Missione completata',500,500],['Velocità ('+scT(secs)+')',600-Math.max(0,secs-45)*4,600],['Vita rimasta',player.hp/player.max*200,200]].map(([l,p,m])=>[l,Math.max(0,Math.min(m,Math.round(p))),m]);
+  const extra=M_.perf&&M_.perf.length?M_.perf:[['Lavoro pulito',300,300]];rows.push(...extra);
+  const tot=rows.reduce((a,r)=>a+r[1],0),max=rows.reduce((a,r)=>a+r[2],0),f=tot/max;
+  return{rows,tot,max,secs,stars:f>=.8?3:f>=.6?2:1}}
+function giversOf(k){const g=MISS[k].giver||k;return (Array.isArray(g)?g:[g]).map(id=>(CHARS.find(c=>c.id===id)||{name:id}).name)}
+{const _ms=mStart;mStart=function(n,key){_ms(n,key);if(mission&&!mission.t0){mission.t0=performance.now();mission.perf=[]}}}
+{const _mc=mComplete;mComplete=function(){const M_=mission;if(!M_)return _mc();
+  const S=scoreOf(M_),all=scLoad(),old=all[M_.id],rec=!old||S.tot>old.best;
+  all[M_.id]={best:Math.max(S.tot,old?old.best:0),stars:Math.max(S.stars,old?old.stars:0),secs:old?Math.min(old.secs,S.secs):S.secs,by:rec?player.c.name:old.by,n:(old?old.n:0)+1};scSave(all);
+  _mc();
+  // la pagella arriva quando finisce il filmato
+  const iv=setInterval(()=>{if(mode==='game'&&!mcine&&!dlgNpc){clearInterval(iv);setTimeout(()=>scoreCard(M_,S,rec,!!old),900)}},250)}}
+let scOpen=null;
+function scClose(){if(scOpen){scOpen.hidden=true;scOpen=null}}
+function scoreCard(M_,S,rec,hadOld){const box=$('scoreCard');scOpen=box;box.hidden=false;
+  box.querySelector('.sc-in').innerHTML=`<small>Pagella missione</small><h3></h3><div class="sc-stars">${starStr(S.stars)}</div>
+    <table>${S.rows.map(r=>`<tr><td>${r[0]}</td><td data-v="${r[1]}">0</td><td class="mx">/ ${r[2]}</td></tr>`).join('')}</table>
+    <div class="sc-tot"><span>Totale</span><b data-v="${S.tot}">0</b></div>${rec&&hadOld?'<div class="sc-rec">🏆 Nuovo record!</div>':''}
+    <div class="row"><button class="sc-ok">Continua <kbd>Invio</kbd></button><button class="sc-all">Tutti i punteggi <kbd>P</kbd></button></div>`;
+  box.querySelector('h3').textContent=M_.D.title;
+  box.querySelector('.sc-ok').onclick=scClose;box.querySelector('.sc-all').onclick=()=>{scClose();recapOpen()};
+  const els=[...box.querySelectorAll('[data-v]')],t0=performance.now();
+  (function tick(){const k=Math.min(1,(performance.now()-t0)/1400);els.forEach(e=>e.textContent=Math.round(+e.dataset.v*(1-Math.pow(1-k,3))));if(k<1&&scOpen===box)requestAnimationFrame(tick)})();
+  AU.tone(660,.12,{vol:.12});setTimeout(()=>AU.tone(880,.12,{vol:.12}),140);if(S.stars===3)setTimeout(()=>AU.cheer(),300)}
+function recapOpen(){const box=$('scoreBox'),all=scLoad();scOpen=box;box.hidden=false;
+  const keys=Object.keys(MISS),stars=keys.reduce((a,k)=>a+(all[k]?all[k].stars:0),0),pts=keys.reduce((a,k)=>a+(all[k]?all[k].best:0),0);
+  let rank=RANKS[0][1];for(const [n,r] of RANKS)if(stars>=n)rank=r;
+  const next=RANKS.find(([n])=>n>stars);
+  const row=k=>{const D=MISS[k],r=all[k],grp=Array.isArray(D.giver);return `<tr class="${r?'':'no'}"><td>${grp?'👥':'👤'}</td><td><b>${D.title}</b><small>${giversOf(k).join(', ')}</small></td>
+    <td class="st">${r?starStr(r.stars):'☆☆☆'}</td><td class="pt">${r?r.best:'—'}</td><td class="tm">${r?scT(r.secs):''}</td><td>${missDone.has(k)?'✅':''}</td></tr>`};
+  const solo=keys.filter(k=>!Array.isArray(MISS[k].giver)),grp=keys.filter(k=>Array.isArray(MISS[k].giver));
+  box.querySelector('.sc-in').innerHTML=`<h3>🏆 Punteggi della Cumpa</h3>
+    <div class="sc-head"><div><small>Grado</small><b>${rank}</b></div><div><small>Stelle</small><b>${stars} / ${keys.length*3}</b></div><div><small>Punti</small><b>${pts}</b></div></div>
+    ${next?`<p class="small">Ancora ${next[0]-stars} stelle per diventare «${next[1]}»</p>`:'<p class="small">Grado massimo raggiunto. Novara è vostra.</p>'}
+    <div class="sc-list"><table><tr class="th"><td></td><td>Missione</td><td>Stelle</td><td>Record</td><td>Tempo</td><td>Oggi</td></tr>
+    ${solo.map(row).join('')}<tr class="th"><td colspan="6">Missioni di gruppo</td></tr>${grp.map(row).join('')}</table></div>
+    <p class="small">I record restano salvati su questo dispositivo. Rigioca una missione con un altro personaggio per migliorarli.</p>
+    <div class="row"><button class="sc-ok">Chiudi <kbd>Esc</kbd></button></div>`;
+  box.querySelector('.sc-ok').onclick=scClose}
+(()=>{for(const id of ['scoreCard','scoreBox']){const d=document.createElement('div');d.id=id;d.className='scb';d.hidden=true;d.innerHTML='<div class="sc-in"></div>';document.body.appendChild(d);d.addEventListener('pointerdown',e=>{if(e.target===d)scClose()})}
+  const b=document.createElement('button');b.id='scoreBtn';b.title='Punteggi (P)';b.textContent='🏆';$('sndBtn').after(b);b.onclick=()=>scOpen?scClose():recapOpen()})();
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
+  if(scOpen){if(['Escape','Enter','Space','KeyE','KeyP'].includes(e.code)){e.preventDefault();scClose()}e.stopImmediatePropagation();return}
+  if(e.code==='KeyP'&&mode==='game'&&!dlgNpc&&!MINI&&!DRIVE){e.stopImmediatePropagation();recapOpen()}},true);
 
 /* ================= COLLEGAMENTI col resto del gioco ================= */
 {const _npcAI=npcAI;npcAI=function(n,dt){if(n.gc)return;if(n.follow&&n.alive&&n.state!=='fight'&&n.state!=='talk'){followAI(n,dt);return}_npcAI(n,dt);
