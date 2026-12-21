@@ -166,6 +166,29 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .touchmode #help{display:none}
 .touchmode #hint{bottom:200px}
 @media (prefers-reduced-motion:reduce){.stat i s{transition:none}}
+#mini{position:fixed;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:rgba(22,19,28,.88);color:#fff;border-radius:14px;padding:12px 16px;z-index:15;border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 24px rgba(0,0,0,.4);font:500 14px Rubik,sans-serif}
+#mini h4{margin:0 0 6px;font:400 16px Bungee,sans-serif;color:var(--gold)}
+#mini p{margin:6px 0}#mini kbd{background:#fff;color:#1d1a24;border-radius:4px;padding:0 5px;font:600 12px Rubik}
+#mini .mrow{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+#mini .mbar{position:relative;height:18px;border-radius:9px;background:#3a3644;margin:8px 0;overflow:hidden}
+#mini .mbar i{position:absolute;top:0;bottom:0;background:#2f9e55}
+#mini .mbar b{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;border-radius:3px;box-shadow:0 0 6px #000}
+#mini .mfill{height:8px;border-radius:4px;background:#3a3644;overflow:hidden;margin:6px 0}#mini .mfill s{display:block;height:100%}
+#mini .mq{font-size:16px;font-weight:600}#mini .mopts{display:flex;flex-direction:column;gap:6px}
+#mini .mopts button{text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:10px;padding:9px 12px;font:500 15px Rubik;min-height:42px}
+#mini .mfb{font-weight:700;color:var(--gold)}
+#chatF{display:flex;gap:8px;margin:0 0 10px}#chatF[hidden]{display:none}
+#chatF input{flex:1;border:2px solid #e6d2ad;border-radius:10px;padding:10px 12px;font:500 16px Rubik;background:#fff;color:var(--ink);min-width:0}
+#chatF button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:0 16px;font:600 15px Rubik}
+#dlgText small.you{display:block;color:#8a7f70;font-size:13px;margin-bottom:4px}
+#aiBtn{pointer-events:auto;position:absolute;left:170px;top:128px;background:rgba(29,26,36,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;font-size:15px}
+#aiBox{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:grid;place-items:center}#aiBox[hidden]{display:none}
+#aiBox>div{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px 20px;width:min(460px,calc(100vw - 32px));font:400 15px Rubik,sans-serif}
+#aiBox h3{margin:0 0 8px;font:400 20px Bungee,sans-serif}#aiBox .small{font-size:13px;color:#6b6257}
+#aiBox input{width:100%;box-sizing:border-box;border:2px solid #e6d2ad;border-radius:10px;padding:10px;font:500 15px Rubik;margin:6px 0}
+#aiBox .row{display:flex;gap:8px;flex-wrap:wrap}#aiBox button{border:0;border-radius:10px;padding:9px 14px;font:600 14px Rubik;background:#efe3cc;color:var(--ink)}#aiBox #aiSave{background:var(--red);color:#fff}
+.lab.spyt b{color:#ff6b6b}
+
 </style>
 </head>
 <body>
@@ -1448,15 +1471,18 @@ function openDialog(n){
 }
 function dlgLine(text,custom){
   const d=dlgNpc.c.dlg;$('dlgText').textContent=text;
-  const opts=custom||[['how','Come va?'],['topic',d.topic],['gossip','Che si dice in giro?'],['provoke','Provocalo',1],['fight','Sfidalo a botte',1],['bye','Ciao!']];
+  const opts=custom||[['chat','💬 Scrivi tu'],['how','Come va?'],['story','Raccontami qualcosa'],['topic',d.topic],['gossip','Che si dice in giro?'],['provoke','Provocalo',1],['fight','Sfidalo a botte',1],['bye','Ciao!']];
   if(!custom&&canGive(dlgNpc))opts.unshift(['job','★ Ti serve una mano?']);
   $('dlgOpts').innerHTML=opts.map(([k,t,bad],i)=>`<button data-k="${k}" class="${bad?'bad':''}"><kbd>${i+1}</kbd>${t}</button>`).join('');
 }
 $('dlgOpts').onclick=e=>{const b=e.target.closest('button');if(b)choice(b.dataset.k)};
 function choice(k){
   const n=dlgNpc;if(!n)return;const d=n.c.dlg;
-  if(k==='job'){const D=MISS[n.c.id];dlgLine(D.pitch,[['acc','Ci sto! («'+D.title+'»)'],['bye','Magari dopo']])}
-  else if(k==='acc'){closeDialog();mStart(n)}
+  if(k==='job'){const key=nextMiss(n);n.mkey=key;const D=MISS[key];dlgLine(D.pitch,[['acc','Ci sto! («'+D.title+'»)'],['bye','Magari dopo']])}
+  else if(k==='acc'){closeDialog();mStart(n,n.mkey)}
+  else if(k==='chat')chatOpen();
+  else if(k==='chatx'){chatClose();dlgLine(P(pick(d.how)))}
+  else if(k==='story')dlgLine(pick(STORY[n.c.id]||d.how));
   else if(k==='how')dlgLine(P(pick(d.how)));
   else if(k==='topic'){dlgLine(P(pick(d.topicA)));if(n.c.id==='nigo'){n.t.anim=2;n.animType='hand'}if(n.c.id==='gabriele')moneyRain(n.pos);if(n.c.id==='abbru'){n.t.anim=1.5;n.animType='flex'}}
   else if(k==='gossip'){const o=pick(CHARS.filter(c=>c!==n.c&&c!==player.c));dlgLine(pick(o.dlg.gossip))}
@@ -1464,7 +1490,7 @@ function choice(k){
   else if(k==='fight'){closeDialog();anger(n)}
   else closeDialog();
 }
-function closeDialog(){if(!dlgNpc)return;const n=dlgNpc;dlgNpc=null;$('dlg').hidden=true;if(n.state==='talk'){n.state='wander';n.dest=null;n.t.wait=1.5;say(n,'Ci vediamo!',1.5)}}
+function closeDialog(){if(!dlgNpc)return;chatClose();const n=dlgNpc;dlgNpc=null;$('dlg').hidden=true;if(n.state==='talk'){n.state='wander';n.dest=null;n.t.wait=1.5;say(n,'Ci vediamo!',1.5)}}
 
 
 /* ================= MISSIONI ================= */
@@ -1493,7 +1519,8 @@ const MISS={
 let mission=null;const missDone=new Set();
 function blocked(x,z,r=.9){const arr=grid.get(Math.floor(x/12)+','+Math.floor(z/12))||[];return arr.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)}
 function freeSpot(x,z){if(!blocked(x,z))return[x,z];for(let r=2;r<40;r+=1.5)for(let a=0;a<6.28;a+=.4){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!blocked(px,pz))return[px,pz]}return[x,z]}
-const canGive=n=>n&&!n.p&&MISS[n.c.id]&&!missDone.has(n.c.id)&&!mission&&n.alive&&n.state!=='fight';
+const canGive=n=>n&&!n.p&&!mission&&n.alive&&n.state!=='fight'&&!!nextMiss(n);
+const missTotal=()=>Object.keys(MISS).filter(k=>{const g=MISS[k].giver||k;return Array.isArray(g)||g!==(player&&player.c.id)}).length;
 // segnalini luminosi
 const bcv=document.createElement('canvas');bcv.width=4;bcv.height=128;{const c=bcv.getContext('2d'),g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,0,4,128)}
 const beaconMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bcv),color:'#ffd24a',transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
@@ -1512,7 +1539,7 @@ function itemModel(k){const g=new THREE.Group(),met=M('#c3c8cf',{metalness:.85,r
 function vendesi(x,z){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);part(B(.12,2.2,.12),M('#444'),0,1.1,0,g);
   part(new THREE.PlaneGeometry(1.6,1),label('VENDESI',1.6,1,'#d8262d','#ffffff'),0,2.2,.07,g);part(B(1.7,1.1,.1),M('#eee'),0,2.2,0,g);scene.add(g);return g}
 function mBanner(top,title){const b=$('mban');b.innerHTML=`<small>${top}</small><b></b>`;b.querySelector('b').textContent=title;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
-function mStart(n){const D=MISS[n.c.id];mission={id:n.c.id,D,giver:n,step:-1,timer:D.timer||0,objs:[],items:[],txt:'',dist:null};AU.mstart();mNext();if(mission&&!startMCine('start',mission,()=>mBanner('Nuova missione',D.title))){say(n,D.ok,4);mBanner('Nuova missione',D.title)}}
+function mStart(n,key){key=key||nextMiss(n);const D=MISS[key];mission={id:key,D,giver:n,step:-1,timer:D.timer||0,objs:[],items:[],txt:'',dist:null};AU.mstart();mNext();if(mission&&!startMCine('start',mission,()=>mBanner('Nuova missione',D.title))){say(n,D.ok,4);mBanner('Nuova missione',D.title)}}
 function mClear(){for(const o of mission.objs)scene.remove(o);for(const it of mission.items)it.m&&scene.remove(it.m);mission.objs=[];mission.items=[];BEACON.visible=false}
 function mNext(){const M_=mission;if(M_.step>=0)mClear();M_.step++;const s=M_.D.steps[M_.step];if(!s){mComplete();return}
   if(s.timer)M_.timer=s.timer;M_.target=null;M_.stepT=0;
@@ -1520,6 +1547,7 @@ function mNext(){const M_=mission;if(M_.step>=0)mClear();M_.step++;const s=M_.D.
   else if(s.t==='collect'){for(const [x,z,k] of s.items){const p=k==='tag'?[x,z]:freeSpot(x,z),it={x:p[0],z:p[1],k};if(k!=='tag'){it.m=itemModel(k);it.m.position.set(p[0],1,p[1]);const b=beacon(7,.7);b.position.set(p[0],0,p[1]);M_.objs.push(b)}M_.items.push(it)}}
   else if(s.t==='dog'){const d=dogs.find(d=>d.owner===M_.giver),p=freeSpot(...s.pt);if(d){d.mode='lost';d.m.g.position.set(p[0],0,p[1]);d.yaw=rnd(0,6)}M_.dog=d}
   else if(s.t==='ring'){const p=player.pos,a0=Math.atan2(p.z/ERZ,p.x/ERX);M_.ring=[];for(let k=1;k<=s.n;k++){const a=a0+k/s.n*Math.PI*2;M_.ring.push(freeSpot(Math.cos(a)*ERX*1.2,Math.sin(a)*ERZ*1.2))}M_.ri=0}
+  else if(MSTEP[s.t]){MSTEP[s.t].start(M_,s);if(mission!==M_||M_.D.steps[M_.step]!==s)return}
   mRefresh();updObj()}
 function mRefresh(){const M_=mission,s=M_.D.steps[M_.step];let t=s.txt;
   if(s.t==='collect'){const left=M_.items.length,tot=s.items.length;t+=` (${tot-left}/${tot})`}
@@ -1527,7 +1555,7 @@ function mRefresh(){const M_=mission,s=M_.D.steps[M_.step];let t=s.txt;
 function mComplete(){const M_=mission;mClear();missDone.add(M_.id);mission=null;if(M_.dog){M_.dog.mode='follow';M_.dog.lead=null}
   const fin=()=>{AU.mdone();player.max+=15;player.hp=player.max;say(M_.giver,M_.D.done,5);mBanner('Missione completata · +15 vita max','★ '+M_.D.title);updObj()};
   updObj();if(!startMCine('end',M_,fin))fin();
-  if(missDone.size===npcs.length)setTimeout(()=>toast('Hai completato tutte le missioni della Cumpa! Leggenda di Novara.',5),2600)}
+  if(missDone.size>=missTotal())setTimeout(()=>toast('Hai completato tutte le missioni della Cumpa! Leggenda di Novara.',5),2600)}
 function mFail(why){if(!mission)return;AU.mfail();const M_=mission;mClear();if(M_.dog){M_.dog.mode='follow';M_.dog.lead=null}mission=null;mBanner('Missione fallita',why);updObj()}
 function mUpdate(dt){const M_=mission;if(!M_)return;const s=M_.D.steps[M_.step],p=player.pos;
   if(!player.alive){mFail('Sei finito KO');return}
@@ -1543,6 +1571,7 @@ function mUpdate(dt){const M_=mission;if(!M_)return;const s=M_.D.steps[M_.step],
   else if(s.t==='dog'){const d=M_.dog;if(!d){mNext();return}tg={x:d.m.g.position.x,z:d.m.g.position.z};
     if(Math.hypot(p.x-tg.x,p.z-tg.z)<3){d.mode='follow';d.lead=player;floatText(d.m.g.position,'Bau! Bau!','#fff',1.2);mNext();return}}
   else if(s.t==='ring'){const q=M_.ring[M_.ri];tg={x:q[0],z:q[1]};if(Math.hypot(p.x-tg.x,p.z-tg.z)<4.5){M_.ri++;floatText(p,'Tappa '+M_.ri+'/'+s.n,'#ffd23f');mRefresh();if(M_.ri>=s.n){mNext();return}}}
+  else if(MSTEP[s.t]){tg=MSTEP[s.t].update(M_,s,dt);if(mission!==M_||M_.D.steps[M_.step]!==s)return}
   M_.tg=tg;if(tg){BEACON.visible=true;BEACON.position.set(tg.x,0,tg.z);BEACON.ring.rotation.y+=dt;M_.dist=Math.hypot(p.x-tg.x,p.z-tg.z)}else{BEACON.visible=false;M_.dist=null}}
 
 
@@ -2316,7 +2345,7 @@ const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function updObj(){let h='';
   if(mission){h+=`<b class="mt">${mission.D.title}</b><div class="ms">${mission.txt}${mission.dist!=null?' · <i>'+Math.round(mission.dist)+' m</i>':''}</div>`;if(mission.timer>0)h+=`<div class="mtime${mission.timer<15?' low':''}">⏱ ${fmtT(mission.timer)}</div>`;h+='<button id="mcancel">Annulla (X)</button><hr>'}
   else{const g=npcs.filter(canGive).length;if(g)h+=`<div class="ms">Parla con chi ha il <b class="qq">!</b> per una missione</div><hr>`}
-  h+=`Missioni ${missDone.size}/${npcs.length}<br>Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`;if($('obj').innerHTML!==h)$('obj').innerHTML=h}
+  h+=`Missioni ${missDone.size}/${missTotal()}<br>Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`;if($('obj').innerHTML!==h)$('obj').innerHTML=h}
 $('obj').addEventListener('click',e=>{if(e.target.id==='mcancel')mFail('Annullata')});
 
 /* ================= AGGIORNAMENTO GIOCO ================= */
@@ -2445,6 +2474,605 @@ function updateHUD(dt){
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t-=dt;f.y+=dt*1.2;const s=project(f.p,f.y);if(f.t<=0||!s){f.el.remove();floats.splice(i,1);continue}f.el.style.left=s[0]+'px';f.el.style.top=s[1]+'px';f.el.style.opacity=Math.min(1,f.t*2)}
   drawMap();if(bigOn)drawBig();
 }
+
+
+/* ================= NUOVE MISSIONI: attività con gli amici e uscite con tutta la Cumpa ================= */
+const ALLMISS=()=>Object.keys(MISS);
+// prossima missione che questo amico può dare (le missioni di gruppo le propone il primo amico libero della lista)
+function nextMiss(n){if(!n||n.p)return null;const id=n.c.id;
+  for(const k of ALLMISS()){if(missDone.has(k))continue;const D=MISS[k],g=D.giver||k;
+    if(Array.isArray(g)){const who=g.find(x=>x!==player.c.id);if(who!==id)continue}else if(g!==id)continue;
+    if(D.req&&missDone.size<D.req)continue;return k}
+  return null}
+const sideOf=(a,s=2.2)=>{const r=[Math.cos(a.yaw),-Math.sin(a.yaw)];return freeSpot(a.pos.x+r[0]*s,a.pos.z+r[1]*s)};
+function bringGiver(M_,dist=2.4){const g=M_.giver;if(!g)return;const [x,z]=sideOf(player,dist);g.pos.set(x,0,z);g.state='talk';g.mv.set(0,0);g.dest=null;g.follow=false}
+function freeGiver(M_){const g=M_&&M_.giver;if(g&&g.state==='talk'&&dlgNpc!==g){g.state='wander';g.dest=null;g.t.wait=1.5}}
+
+/* ---- pannello dei minigiochi ---- */
+let MINI=null;
+const miniEl=document.createElement('div');miniEl.id='mini';miniEl.hidden=true;document.body.appendChild(miniEl);
+function miniShow(html){miniEl.hidden=false;if(miniEl.innerHTML!==html)miniEl.innerHTML=html}
+function miniHide(){miniEl.hidden=true;miniEl.innerHTML=''}
+const bar=(k,zone,col='#ffd23f')=>`<div class="mbar">${zone?`<i style="left:${zone[0]*100}%;width:${(zone[1]-zone[0])*100}%"></i>`:''}<b style="left:${Math.max(0,Math.min(1,k))*100}%;background:${col}"></b></div>`;
+const fill=(k,col='#62f08a')=>`<div class="mfill"><s style="width:${Math.max(0,Math.min(1,k))*100}%;background:${col}"></s></div>`;
+miniEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-q]');if(b&&MINI&&MINI.pick){e.preventDefault();MINI.pick(+b.dataset.q)}});
+
+/* ================= DRIFT COL BMW NERO DI MARIO ================= */
+let DRIVE=null;
+const skidM=new THREE.MeshBasicMaterial({color:'#0d0d0d',transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const skidG=new THREE.PlaneGeometry(.26,.5).rotateX(-Math.PI/2);
+const puffM=new THREE.MeshBasicMaterial({color:'#d9d9d9',transparent:true,opacity:.3,depthWrite:false});
+const puffGeo=new THREE.SphereGeometry(.3,8,6);
+function makeBMW(){const g=makeCar('#1d1f22');
+  // spoiler, cerchi scuri e targa per riconoscerlo
+  const sp=part(B(.12,.06,1.7),M('#0c0c0d',{roughness:.4,metalness:.5}),-2.05,1.18,0,g);part(B(.06,.22,.06),M('#0c0c0d'),-2.05,1.05,.6,g);part(B(.06,.22,.06),M('#0c0c0d'),-2.05,1.05,-.6,g);
+  const pl=part(new THREE.PlaneGeometry(.52,.13),label('NO 1849',1.04,.26,'#f5f5f0','#1d1a24'),-2.26,.48,0,g);pl.rotation.y=-Math.PI/2;
+  const pl2=part(new THREE.PlaneGeometry(.52,.13),label('NO 1849',1.04,.26,'#f5f5f0','#1d1a24'),2.24,.42,0,g);pl2.rotation.y=Math.PI/2;
+  scene.add(g);return g}
+function driveEnter(car){DRIVE={car,a:-car.rotation.y,vx:0,vz:0,pts:0,combo:0,comboT:0,skid:[],puffs:[],eng:null,steer:0};player.m.g.visible=false;player.mv.set(0,0);
+  if(AU.ctx){const c=AU.ctx,o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=700;g.gain.value=0;
+    o.connect(f);o2.connect(f);f.connect(g).connect(AU.sfx);o.start();o2.start();g.gain.setTargetAtTime(.07,c.currentTime,.2);DRIVE.eng={o,o2,g}}
+  toast('W accelera · S frena · A/D sterza · SPAZIO freno a mano',4)}
+function driveExit(){if(!DRIVE)return;const d=DRIVE;DRIVE=null;player.m.g.visible=true;const a=d.a,[x,z]=freeSpot(d.car.position.x-Math.sin(a)*0+Math.sin(a)*2.6,d.car.position.z+Math.cos(a)*2.6);player.pos.set(x,0,z);
+  if(d.eng){const t=AU.ctx.currentTime;d.eng.g.gain.setTargetAtTime(0,t,.1);d.eng.o.stop(t+.5);d.eng.o2.stop(t+.5)}
+  for(const s of d.skid)setTimeout(()=>scene.remove(s),8000);for(const p of d.puffs)scene.remove(p.m)}
+function driveCtl(dt){const d=DRIVE,car=d.car,p=car.position;
+  const thr=(K.KeyW||K.ArrowUp?1:0)+Math.max(0,joy.y),brk=(K.KeyS||K.ArrowDown?1:0)+Math.max(0,-joy.y),st=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x,hb=K.Space||d.hbT>0;d.hbT=(d.hbT||0)-dt;
+  d.steer+=(Math.max(-1,Math.min(1,st))-d.steer)*Math.min(1,dt*8);
+  let fx=Math.cos(d.a),fz=Math.sin(d.a);const vf0=d.vx*fx+d.vz*fz;
+  d.a+=d.steer*Math.max(-1,Math.min(1,vf0/5))*(hb?3.1:2.3)*dt;
+  fx=Math.cos(d.a);fz=Math.sin(d.a);const rx=-fz,rz=fx;
+  let vf=d.vx*fx+d.vz*fz,vl=d.vx*rx+d.vz*rz;
+  if(thr>0)vf+=(vf<0?30:15)*thr*dt;if(brk>0)vf-=(vf>0?26:9)*brk*dt;
+  vf=Math.max(-9,Math.min(31,vf));vf*=1-(hb?.9:.28)*dt;
+  const grip=hb?.7:Math.abs(vl)>3.5?2.1:9;vl*=Math.exp(-grip*dt);
+  d.vx=fx*vf+rx*vl;d.vz=fz*vf+rz*vl;
+  p.x+=d.vx*dt;p.z+=d.vz*dt;const ox=p.x,oz=p.z;resolve(p,1.5);const r=Math.hypot(p.x,p.z);if(r>205){p.x*=205/r;p.z*=205/r}
+  if(Math.hypot(p.x-ox,p.z-oz)>.01){const sp=Math.hypot(d.vx,d.vz);if(sp>8){AU.hit();floatText(p,'BANG!','#ff6b6b',1.6);d.combo=0;d.comboT=0}d.vx*=.35;d.vz*=.35}
+  car.rotation.y=-d.a;car.rotation.z=-vl*.006;car.rotation.x=-d.steer*Math.min(1,Math.abs(vf)/20)*.03;
+  // spinge via chi sta in mezzo
+  for(const a of actors){if(a.p||!a.alive)continue;const dx=a.pos.x-p.x,dz=a.pos.z-p.z,dd=Math.hypot(dx,dz);if(dd<2.3){a.kb.set(dx/dd*7,dz/dd*7);a.vy=3;if(a.t.say<=0)say(a,pick(['Ehi! Piano!','Mario, insegnagli a guidare!','Ma sei matto?!']),1.6)}}
+  // punti di drift
+  const sp=Math.hypot(d.vx,d.vz),slip=Math.atan2(Math.abs(vl),Math.abs(vf)+.01),drifting=sp>7&&slip>.2&&vf>0;
+  if(drifting){d.comboT+=dt;const mul=1+Math.min(4,Math.floor(d.comboT/1.2));const g=sp*slip*dt*24*mul;d.pts+=g;d.combo+=g;d.mul=mul;d.skT=(d.skT||0)-dt;
+    if(d.skT<=0){d.skT=.035;for(const s of [-1,1]){const m=new THREE.Mesh(skidG,skidM);m.position.set(p.x-fx*1.4+rx*s*.78,.03,p.z-fz*1.4+rz*s*.78);m.rotation.y=Math.atan2(d.vx,d.vz);scene.add(m);d.skid.push(m)}
+      if(d.skid.length>700)scene.remove(d.skid.shift()),scene.remove(d.skid.shift());
+      if(Math.random()<.3){const m=new THREE.Mesh(puffGeo,puffM.clone());m.position.set(p.x-fx*1.8+rx*(Math.random()-.5)*1.6,.4,p.z-fz*1.8+rz*(Math.random()-.5)*1.6);scene.add(m);d.puffs.push({m,t:0})}}
+    if(Math.random()<dt*6)AU.noise(.12,{f:2600,q:3,vol:.05})}
+  else if(d.comboT>0){if(d.combo>40)floatText(p,'+'+Math.round(d.combo),'#ffd23f',2.4);d.comboT=Math.max(0,d.comboT-dt*3);if(d.comboT<=0)d.combo=0}
+  for(let i=d.puffs.length-1;i>=0;i--){const q=d.puffs[i];q.t+=dt;q.m.scale.setScalar(1+q.t*1.8);q.m.position.y+=dt*.5;q.m.material.opacity=.28*(1-q.t/1.4);if(q.t>1.4){scene.remove(q.m);q.m.material.dispose();d.puffs.splice(i,1)}}
+  if(d.eng){const t=AU.ctx.currentTime,rpm=40+Math.abs(vf)*4.2+(thr?18:0)+(drifting?25:0);d.eng.o.frequency.setTargetAtTime(rpm,t,.05);d.eng.o2.frequency.setTargetAtTime(rpm*.5,t,.05)}
+  player.pos.set(p.x,0,p.z);player.yaw=Math.atan2(fx,fz);player.mv.set(0,0);player.vy=0;
+  camYaw=angLerp(camYaw,Math.atan2(-fx,-fz),dt*(drifting?2.2:4));camD=lerp(camD,8.5,dt*2);camH=lerp(camH,3,dt*2)}
+
+/* ================= BOCCIODROMO ================= */
+const BOC={};
+(()=>{const green=(x,z)=>{const d=gx.getImageData(Math.round((x+GS)*gk),Math.round((z+GS)*gk),1,1).data;return d[1]>d[0]+8&&d[1]>d[2]+8};
+  const ok=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-12;j<=12;j+=2){const px=x+i*1.4,pz=z+j;if(blocked(px,pz,.6)||!green(px,pz))return false}return true};
+  const cands=[[-150,60],[-130,150],[150,-110],[-160,-60],[160,90],[-60,165],[60,-165],[-175,20],[175,-30]];let at=null;
+  for(const [cx,cz] of cands){for(let r=0;r<40&&!at;r+=4)for(let a=0;a<6.28&&!at;a+=.5){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(ok(x,z))at=[x,z]}if(at)break}
+  if(!at)at=[-150,60];
+  const [x,z]=at;BOC.x=x;BOC.z=z;BOC.L=16;BOC.W=3.6;zone('bocciodromo','Bocciodromo',x,z,13,'Bocciodromo');
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.fillStyle='#c9bba1';gx.fillRect((x-BOC.W/2-3.2+GS)*gk,(z-BOC.L/2-1.4+GS)*gk,(BOC.W+6.4)*gk,(BOC.L+2.8)*gk);gx.restore();groundTex.needsUpdate=true;
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);BOC.g=g;
+  const sand=M('#c9ad7a',{roughness:1}),wood=M('#7a4d2a',{roughness:.8}),post=M('#5a5f66',{roughness:.5,metalness:.6}),roof=M('#2e6b4a',{roughness:.6,side:THREE.DoubleSide});
+  mesh(B(BOC.W,.08,BOC.L),sand,0,.04,0,g,false).receiveShadow=true;
+  for(const s of [-1,1]){mesh(B(.18,.32,BOC.L+.36),wood,s*(BOC.W/2+.09),.16,0,g);mesh(B(BOC.W+.36,.32,.18),wood,0,.16,s*(BOC.L/2+.09),g)}
+  for(const s of [-1,1])for(const t of [-1,0,1]){mesh(new THREE.CylinderGeometry(.08,.08,3.6,8),post,s*(BOC.W/2+1.4),1.8,t*(BOC.L/2+.5),g)}
+  const rf=mesh(B(BOC.W+3.4,.12,BOC.L+1.6),roof,0,3.65,0,g);rf.rotation.z=.04;
+  const sg=mesh(new THREE.PlaneGeometry(4.4,.75),signMat('BOCCIODROMO','#7bd35b'),0,3.25,BOC.L/2+.85,g,false);
+  const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=-(BOC.L/2+.85);g.add(sg2);
+  for(const s of [-1,1]){const bn=new THREE.Group();bn.position.set(s*(BOC.W/2+2.3),0,0);g.add(bn);part(B(.45,.08,6),wood,0,.45,0,bn);for(const t of [-2.6,0,2.6])part(B(.4,.45,.08),M('#3a3f45'),0,.22,t,bn)}
+  // colonne del tetto e panchine non si attraversano
+  for(const s of [-1,1])addCol(x+s*(BOC.W/2+1.4),z,.25,BOC.L+1.2);
+  for(const s of [-1,1])addCol(x+s*(BOC.W/2+2.3),z,.5,6);
+})();
+const bocBallG=new THREE.SphereGeometry(.107,20,14),pallG=new THREE.SphereGeometry(.04,14,10);
+const bocMat={red:M('#c8202e',{roughness:.25,metalness:.15}),blue:M('#1f4fb8',{roughness:.25,metalness:.15}),pal:M('#ffe14a',{roughness:.3,emissive:'#4a3a00'})};
+// coordinate locali del campo: u laterale (-W/2..W/2), v lungo (-L/2 lancio .. +L/2 fondo)
+const bocW=(u,v)=>new THREE.Vector3(BOC.x+u,0,BOC.z+v);
+function bocceStart(M_){const balls=[],grp=new THREE.Group();scene.add(grp);
+  const mk=(team)=>{const m=new THREE.Mesh(team==='pal'?pallG:bocBallG,bocMat[team]);m.castShadow=true;grp.add(m);return m};
+  const pal={team:'pal',u:(Math.random()-.5)*1.4,v:BOC.L/2-rnd(3.5,6),vu:0,vv:0,r:.04,m:mk('pal')};balls.push(pal);
+  const order=['red','blue','red','blue','red','blue','red','blue'];
+  MINI={kind:'bocce',lock:true,balls,grp,pal,order,turn:0,phase:'aim',aim:0,pow:0,pt:0,wait:0,mk,score:{red:0,blue:0},round:1,
+    cam(dt){const c=MINI,s=c.order[c.turn];let tgt;
+      if(c.phase==='roll'||c.phase==='done'){const b=c.cur||c.pal;tgt=bocW(b.u,b.v);camera.position.lerp(bocW(b.u*.5+2.6,b.v-6).setY(3.2),Math.min(1,dt*2.5))}
+      else{tgt=bocW(c.aim*6,BOC.L/2-4);camera.position.lerp(bocW(0,-BOC.L/2-3.2).setY(2.1),Math.min(1,dt*4))}
+      camera.lookAt(tgt);sunAt(bocW(0,0))},
+    key(e){const c=MINI;if(e.code==='Space'||e.code==='KeyE'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)c.press();return true}return false},
+    tap(a){MINI.press()},
+    press(){const c=MINI;if(c.order[c.turn]!=='red'||c.phase==='roll'||c.phase==='done')return;
+      if(c.phase==='aim'){c.phase='power';c.pt=0;AU.ui()}else if(c.phase==='power'){c.throw('red',c.aim,c.pow)}},
+    throw(team,aim,pow){const c=MINI,b={team,u:0,v:-BOC.L/2+.4,r:.107,m:c.mk(team)},sp=4.5+pow*9.5;b.vu=Math.sin(aim)*sp;b.vv=Math.cos(aim)*sp;c.balls.push(b);c.cur=b;c.phase='roll';AU.noise(.3,{f:400,q:.6,vol:.12,type:'lowpass'})},
+    ai(){const c=MINI,p=c.pal,dv=p.v-(-BOC.L/2+.4),need=Math.sqrt(2*2.6*dv),pow=Math.max(0,Math.min(1,(need-4.5)/9.5+rnd(-.14,.14))),aim=Math.atan2(p.u,dv)+rnd(-.08,.08);
+      // a volte il nonno prova a bocciare la tua più vicina
+      c.throw('blue',aim,pow)}};
+  M_.cleanup=()=>{scene.remove(grp);MINI=null;miniHide()};
+  // la Cumpa guarda dalla panchina
+  const fl=npcs.filter(n=>n.follow);fl.forEach((n,i)=>{const s=i%2?1:-1;const p=bocW(s*(BOC.W/2+2.3)+(s>0?.6:-.6),-4+i*1.3);n.pos.copy(p);n.state='talk';n.mv.set(0,0)});
+  toast('Bocce! A/D per mirare, SPAZIO per fermare la mira e poi la potenza',5)}
+function bocceUpdate(M_,dt){const c=MINI;if(!c||c.kind!=='bocce')return;const team=c.order[c.turn];
+  player.pos.copy(bocW(0,-BOC.L/2-.9));player.yaw=0;player.mv.set(0,0);
+  if(c.phase==='aim'){if(team==='red'){c.aim=Math.max(-.22,Math.min(.22,c.aim+((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x)*dt*.35))}
+    else{c.wait+=dt;if(c.wait>1.2){c.wait=0;c.ai()}}}
+  else if(c.phase==='power'){c.pt+=dt;c.pow=.5-.5*Math.cos(c.pt*2.6)}
+  else if(c.phase==='roll'){let moving=false;
+    for(const b of c.balls){const sp=Math.hypot(b.vu,b.vv);if(sp>.02){moving=true;const dec=Math.max(0,sp-2.6*dt)/sp;b.vu*=dec;b.vv*=dec;b.u+=b.vu*dt;b.v+=b.vv*dt;
+        if(Math.abs(b.u)>BOC.W/2-b.r){b.u=Math.sign(b.u)*(BOC.W/2-b.r);b.vu*=-.45;AU.noise(.05,{f:300,vol:.08})}
+        if(Math.abs(b.v)>BOC.L/2-b.r){b.v=Math.sign(b.v)*(BOC.L/2-b.r);b.vv*=-.4;AU.noise(.05,{f:300,vol:.08})}
+        b.m.rotation.x+=b.vv*dt/b.r;b.m.rotation.z-=b.vu*dt/b.r}else{b.vu=b.vv=0}}
+    for(let i=0;i<c.balls.length;i++)for(let j=i+1;j<c.balls.length;j++){const a=c.balls[i],b=c.balls[j],du=b.u-a.u,dv=b.v-a.v,d=Math.hypot(du,dv),m=a.r+b.r;
+      if(d<m&&d>0){const nu=du/d,nv=dv/d,ma=a.r**3,mb=b.r**3,rel=(a.vu-b.vu)*nu+(a.vv-b.vv)*nv;if(rel>0){const imp=2*rel/(ma+mb)*.9;a.vu-=imp*mb*nu;a.vv-=imp*mb*nv;b.vu+=imp*ma*nu;b.vv+=imp*ma*nv;AU.tone(1400,.05,{type:'triangle',vol:.12})}
+        const o=(m-d)/2;a.u-=nu*o;a.v-=nv*o;b.u+=nu*o;b.v+=nv*o}}
+    if(!moving){c.phase='done';c.wait=0}}
+  else if(c.phase==='done'){c.wait+=dt;if(c.wait>.9){c.turn++;c.cur=null;c.wait=0;c.aim=0;c.pow=0;
+      if(c.turn>=c.order.length){bocceEnd(M_);return}c.phase='aim';if(c.order[c.turn]==='blue')say(M_.giver,pick(['Tocca ai nonni…','Occhio che questi sono forti!','Dai, sbagliate!']),2)}}
+  for(const b of c.balls)b.m.position.copy(bocW(b.u,b.v)).setY(b.r+.08);
+  // pannello
+  const dist=t=>Math.min(9,...c.balls.filter(b=>b.team===t).map(b=>Math.hypot(b.u-c.pal.u,b.v-c.pal.v)));
+  const dr=dist('red'),db=dist('blue'),lead=dr<9||db<9?(dr<db?'<b style="color:#ff6b6b">Cumpa</b> più vicina':'<b style="color:#6fa8ff">Nonni</b> più vicini'):'';
+  const left=c.order.slice(c.turn).filter(t=>t==='red').length;
+  let h=`<h4>🎯 Bocciodromo · mano ${c.round}</h4><div class="mrow"><span>🔴 Cumpa ${c.score.red}</span><span>${lead}</span><span>🔵 Nonni ${c.score.blue}</span></div>`;
+  if(team==='red'&&c.phase==='aim')h+=`<p>Mira con <kbd>A</kbd>/<kbd>D</kbd> · <kbd>SPAZIO</kbd> per confermare (bocce rimaste: ${left})</p>`+bar(.5+c.aim/.44,[.48,.52],'#fff');
+  else if(team==='red'&&c.phase==='power')h+=`<p>Potenza: premi <kbd>SPAZIO</kbd> al momento giusto</p>`+bar(c.pow,null,'#ffd23f');
+  else if(team==='blue'&&c.phase==='aim')h+='<p>Tocca ai nonni del bocciodromo…</p>';else h+='<p>La boccia rotola…</p>';
+  miniShow(h)}
+function bocceEnd(M_){const c=MINI,d=b=>Math.hypot(b.u-c.pal.u,b.v-c.pal.v);
+  const reds=c.balls.filter(b=>b.team==='red').map(d).sort((a,b)=>a-b),blues=c.balls.filter(b=>b.team==='blue').map(d).sort((a,b)=>a-b);
+  let win,pts;if(reds[0]<blues[0]){win='red';pts=reds.filter(x=>x<blues[0]).length}else{win='blue';pts=blues.filter(x=>x<reds[0]).length}
+  c.score[win]+=pts;
+  if(win==='red'){AU.cheer();floatText(player.pos,'+'+pts+' punti!','#ffd23f',2.6)}else{AU.mfail();floatText(player.pos,'Punto ai nonni','#6fa8ff',2.6)}
+  if(c.score.red>=4){toast('Avete vinto il torneo del bocciodromo!',3.5);c.grp.parent&&setTimeout(()=>{if(mission===M_){M_.cleanup();M_.cleanup=null;mNext()}},1600);c.phase='end';return}
+  if(c.score.blue>=4){toast('I nonni vi hanno battuto… rivincita!',3.5);c.score={red:0,blue:0};c.round=0}
+  // nuova mano
+  setTimeout(()=>{if(MINI!==c)return;for(const b of c.balls)if(b!==c.pal)c.grp.remove(b.m);c.balls=[c.pal];c.pal.u=(Math.random()-.5)*1.4;c.pal.v=BOC.L/2-rnd(3.5,6);c.turn=0;c.phase='aim';c.round++;c.cur=null},2200);c.phase='wait'}
+
+/* ================= PALESTRA CON ABBRU ================= */
+function curl(m,k){for(const s of [-1,1])aimArm(m,s,s*.16,-1,.14,s*.06,-1+1.75*k,.3+.5*Math.sin(k*Math.PI))}
+function gymStart(M_,s){bringGiver(M_,2);MINI={kind:'gym',lock:true,reps:0,need:s.reps||10,miss:0,x:0,dir:1,spd:.75,zone:[.4,.6],anim:0,
+  key(e){if(e.code==='Space'||e.code==='KeyE'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)MINI.press();return true}return false},tap(){MINI.press()},
+  press(){const c=MINI;if(c.anim>0)return;if(c.x>=c.zone[0]&&c.x<=c.zone[1]){c.reps++;c.anim=.55;AU.punch();floatText(player.pos,c.reps+'!','#62f08a',2.3);c.spd+=.07;const w=Math.max(.08,.2-c.reps*.012),m=rnd(.2+w/2,.8-w/2);c.zone=[m-w/2,m+w/2];
+      if(c.reps%3===0)say(M_.giver,pick(['Dai che ci sei!','Ancora una! Ancora una!','Spingi, spingi!','Questo è il pump, '+player.c.name+'!']),1.8)}
+    else{c.miss++;AU.mfail();floatText(player.pos,'Mancato!','#ff6b6b',2.3);say(M_.giver,pick(['Concentrati!','Tempo!','Respira e riprova.']),1.6)}}};
+  M_.cleanup=()=>{MINI=null;miniHide();freeGiver(M_);if(player.m.dumbs)player.m.dumbs.forEach(d=>d.visible=false);if(M_.giver&&M_.giver.m.dumbs)M_.giver.m.dumbs.forEach(d=>d.visible=false)};
+  say(M_.giver,'Curl coi manubri! Premi quando la barra è nel verde.',3)}
+function gymUpdate(M_,dt){const c=MINI;c.x+=c.dir*c.spd*dt;if(c.x>1){c.x=1;c.dir=-1}if(c.x<0){c.x=0;c.dir=1}c.anim-=dt;
+  const g=M_.giver;player.mv.set(0,0);player.yaw=angLerp(player.yaw,Math.atan2(g.pos.x-player.pos.x,g.pos.z-player.pos.z)+.5,dt*5);
+  const k=c.anim>0?Math.sin((1-c.anim/.55)*Math.PI):0;curl(player.m,k);curl(g.m,.5+.5*Math.sin(performance.now()/300));
+  for(const m of [player.m,g.m])if(m.dumbs)m.dumbs.forEach(d=>d.visible=true);
+  if(c.miss>=4){mFail('Abbru: «Troppi errori, oggi riposo!»');return}
+  if(c.reps>=c.need){say(g,'BESTIA! Dieci ripetizioni perfette!',3);mNext();return}
+  miniShow(`<h4>💪 Palestra di Abbru</h4><div class="mrow"><span>Ripetizioni ${c.reps}/${c.need}</span><span>Errori ${c.miss}/4</span></div><p>Premi <kbd>SPAZIO</kbd> (o Pugno) quando il cursore è nel verde</p>`+bar(c.x,c.zone,'#fff'))}
+
+/* ================= CALISTHENICS CON NIGO: verticale in equilibrio ================= */
+function caliStart(M_,s){bringGiver(M_,2.2);MINI={kind:'cali',lock:true,th:0,w:0,held:0,need:s.hold||15,falls:0,t:0,down:0,
+  key(e){return false},
+  tap(a){MINI.push=a==='punch'?-1:a==='sp'?1:0;MINI.pushT=.25}};
+  M_.cleanup=()=>{MINI=null;miniHide();freeGiver(M_);player.m.g.rotation.z=0;if(M_.giver)M_.giver.m.g.rotation.z=0};
+  say(M_.giver,'Su le gambe! Tieni l\'equilibrio con A e D.',3)}
+function caliUpdate(M_,dt){const c=MINI,g=M_.giver;c.t+=dt;player.mv.set(0,0);
+  if(c.down>0){c.down-=dt;player.m.g.rotation.z=0;if(c.down<=0){c.th=0;c.w=0}}
+  else{let inp=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x;if(c.pushT>0){c.pushT-=dt;inp+=c.push}
+    const chaos=1+c.held*.05;c.w+=(c.th*2.4*chaos+Math.sin(c.t*1.7)*.35*chaos+(Math.random()-.5)*2.2*chaos+inp*3.2)*dt;c.w*=1-dt*.8;c.th+=c.w*dt;
+    c.held+=dt;player.t.anim=.15;player.animType='hand';
+    if(Math.abs(c.th)>.9){c.falls++;c.held=Math.max(0,c.held-4);c.down=1.4;player.t.anim=0;AU.hit();floatText(player.pos,'Caduto!','#ff6b6b',2.2);say(g,pick(['Su, riprova!','Polsi forti, sguardo tra le mani!','Il segreto è la pancia contratta.']),2)}}
+  g.t.anim=.15;g.animType='hand';g.mv.set(0,0);
+  if(c.held>=c.need){player.t.anim=0;g.t.anim=0;say(g,'Verticale da campione! Lo dico pure nel mio libro di psicologia.',3.5);mNext();return}
+  caliPose();if(c.t>70){mFail('Nigo: «Abbiamo finito il tempo, domani si riprova!»');return}
+  miniShow(`<h4>🤸 Verticale con Nigo</h4><div class="mrow"><span>Tenuta ${c.held.toFixed(1)}/${c.need}s</span><span>Cadute ${c.falls}</span><span>⏱ ${Math.max(0,70-c.t)|0}s</span></div><p>Riporta il cursore al centro con <kbd>A</kbd> (sinistra) e <kbd>D</kbd> (destra)${touchMode?' (o Pugno / Speciale)':''}</p>`+bar(.5+c.th/1.8,[.4,.6],Math.abs(c.th)>.6?'#ff6b6b':'#fff')+fill(c.held/c.need))}
+function caliPose(){if(MINI&&MINI.kind==='cali'&&MINI.down<=0){player.m.g.rotation.z=MINI.th*.55}}
+
+/* ================= STUDIO CON YOUSSEF: quiz in biblioteca ================= */
+const QUIZ=[
+  ['Chi ha progettato la Cupola di San Gaudenzio?',['Alessandro Antonelli','Gian Lorenzo Bernini','Renzo Piano'],0],
+  ['Quale formaggio porta il nome di un paese vicino a Milano ma si fa anche nel Novarese?',['Gorgonzola','Parmigiano','Pecorino'],0],
+  ['In che regione si trova Novara?',['Piemonte','Lombardia','Liguria'],0],
+  ['Quanto fa 1010 in binario, scritto in decimale?',['10','8','12'],0],
+  ['Cosa vuol dire CPU?',['Central Processing Unit','Computer Personal Unit','Control Power Utility'],0],
+  ['Come si chiama lo stadio del Novara?',['Silvio Piola','San Siro','Olimpico'],0],
+  ['I biscottini di Novara sono…',['Biscotti secchi e leggeri','Biscotti al cioccolato fuso','Biscotti salati al formaggio'],0],
+  ['Cosa significa HTML?',['HyperText Markup Language','High Tech Modern Language','Home Tool Make Link'],0],
+  ['In che anno c\'è stata la battaglia di Novara della Prima guerra d\'indipendenza?',['1849','1915','1789'],0],
+  ['Il piatto tipico novarese con riso, fagioli e salam d\'la duja è…',['La paniscia','La carbonara','Il risotto alla milanese'],0],
+  ['Quale di questi NON è un linguaggio di programmazione?',['Photoshop','Python','JavaScript'],0],
+  ['Se una pizza costa 8 € e ne compri 3 con il 25% di sconto, quanto spendi?',['18 €','20 €','24 €'],0]];
+function quizStart(M_,s){bringGiver(M_,1.8);const qs=QUIZ.slice().sort(()=>Math.random()-.5).slice(0,s.n||6).map(([q,a,k])=>{const o=a.map((t,i)=>({t,ok:i===k})).sort(()=>Math.random()-.5);return{q,o}});
+  MINI={kind:'quiz',lock:true,qs,i:0,ok:0,fb:0,last:'',
+    key(e){const m=/^Digit([1-3])$/.exec(e.code);if(m){MINI.pick(+m[1]-1);return true}return false},
+    pick(k){const c=MINI;if(c.fb>0||c.i>=c.qs.length)return;const q=c.qs[c.i],r=q.o[k];if(!r)return;
+      if(r.ok){c.ok++;AU.pick();c.last='✅ Giusto!';say(M_.giver,pick(['Esatto. Compilato al primo colpo.','Bravo, risposta corretta.','Sì! Ti meriti un 30 e lode.']),2)}
+      else{AU.mfail();c.last='❌ Era: '+q.o.find(o=>o.ok).t;say(M_.giver,pick(['Errore di sintassi, amico.','Mmm no. Ripassiamo dopo.','404: risposta non trovata.']),2)}
+      c.fb=1.6}};
+  M_.cleanup=()=>{MINI=null;miniHide();freeGiver(M_)};say(M_.giver,'Allora: sei domande, ne servono quattro giuste. Pronto?',3)}
+function quizUpdate(M_,dt){const c=MINI;player.mv.set(0,0);if(c.fb>0){c.fb-=dt;if(c.fb<=0){c.i++;c.last=''}}
+  if(c.i>=c.qs.length){if(c.ok>=4){mNext()}else{mFail('Youssef: «'+c.ok+' su 6… si ripassa e si riprova!»')}return}
+  const q=c.qs[c.i];miniShow(`<h4>📚 Studio con Youssef · domanda ${c.i+1}/${c.qs.length}</h4><div class="mrow"><span>Giuste ${c.ok}</span><span>Ne servono 4</span></div><p class="mq">${q.q}</p><div class="mopts">${q.o.map((o,i)=>`<button data-q="${i}"><kbd>${i+1}</kbd>${o.t}</button>`).join('')}</div>${c.last?`<p class="mfb">${c.last}</p>`:''}`)}
+
+/* ================= PEDINAMENTO CON MATHIAS ================= */
+function navPath(fromX,fromZ,toX,toZ){const near=(x,z)=>{let b=0,bd=1e9;NAV.forEach((o,i)=>{const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=i}});return b};
+  const s=near(fromX,fromZ),t=near(toX,toZ),prev=new Map([[s,-1]]),q=[s];while(q.length){const u=q.shift();if(u===t)break;for(const v of NAV[u].nb)if(!prev.has(v)){prev.set(v,u);q.push(v)}}
+  const out=[];let u=t;while(u!==-1&&u!=null){out.unshift([NAV[u].x,NAV[u].z]);u=prev.get(u)}return out}
+function spyStart(M_,s){const dest=LM[s.dest]||LM.stazione;
+  let cand=peds.filter(p=>!p.c.cop&&p.alive);let sus=cand.sort((a,b)=>a.dist(player)-b.dist(player))[0];
+  const start=NAV.filter(o=>{const d=Math.hypot(o.x-player.pos.x,o.z-player.pos.z);return d>16&&d<30});const o=start.length?pick(start):NAV[0];
+  sus.pos.set(o.x,0,o.z);sus.spy={path:navPath(o.x,o.z,dest[0],dest[1]),i:0,look:rnd(6,9),lookT:0,sus:0,dest};sus.state='wander';sus.lab.classList.add('spyt');
+  const hat=new THREE.Group();part(new THREE.CylinderGeometry(.2,.2,.14,16),M('#1d1a24'),0,0,0,hat);part(new THREE.CylinderGeometry(.3,.3,.02,20),M('#1d1a24'),0,-.06,0,hat);hat.position.y=(sus.m.H||1.8)+.05;sus.m.g.add(hat);sus.hat=hat;
+  M_.sus=sus;M_.cleanup=()=>{if(sus.hat){sus.m.g.remove(sus.hat);sus.hat=null}sus.spy=null;sus.lab.classList.remove('spyt');miniHide()};
+  say(sus,'…',1);toast('Il tipo col cappello nero: seguilo, ma non troppo vicino!',4)}
+function spyAI(n,dt){const s=n.spy;n.mv.set(0,0);
+  if(s.lookT>0){s.lookT-=dt;n.yaw=angLerp(n.yaw,Math.atan2(player.pos.x-n.pos.x,player.pos.z-n.pos.z),dt*6);return}
+  s.look-=dt;if(s.look<=0){s.look=rnd(5,9);s.lookT=1.6;say(n,pick(['Mmh?','Chi c\'è?','…','Mi sembrava…']),1.4);return}
+  const w=s.path[s.i];if(!w){return}const dx=w[0]-n.pos.x,dz=w[1]-n.pos.z,d=Math.hypot(dx,dz);if(d<1.2){s.i++;return}
+  n.yaw=angLerp(n.yaw,Math.atan2(dx,dz),dt*5);n.mv.set(Math.sin(n.yaw)*3.1,Math.cos(n.yaw)*3.1)}
+function spyUpdate(M_,dt){const n=M_.sus;if(!n||!n.spy){mNext();return null}const s=n.spy,d=n.dist(player);
+  const seen=s.lookT>0&&d<16&&player.moving>.5,close=d<5;
+  if(seen||close)s.sus+=dt*(close?.45:.8);else s.sus=Math.max(0,s.sus-dt*.12);
+  if(s.sus>=1){say(n,'Ehi! Mi stai seguendo?!',3);mFail('Ti ha scoperto!');return null}
+  if(d>45){mFail('L\'hai perso di vista…');return null}
+  if(s.i>=s.path.length){say(n,'Ecco a lei: 3 kg di gorgonzola, come d\'accordo.',4);toast('Mistero risolto: era il fornitore segreto di gorgonzola del bar!',4.5);mNext();return null}
+  miniShow(`<h4>🕵️ Pedinamento</h4><div class="mrow"><span>Distanza ${Math.round(d)} m</span><span>${s.lookT>0?'<b style="color:#ff6b6b">SI GIRA! Fermati!</b>':'Non ti ha visto'}</span></div><p>Resta tra 6 e 40 metri. Quando si gira, stai fermo.</p>`+fill(s.sus,s.sus>.6?'#ff6b6b':'#ffd23f'));
+  return{x:n.pos.x,z:n.pos.z}}
+
+/* ================= SESIA: passeggiata e pallina ================= */
+const ballM=M('#d7f23a',{roughness:.6,emissive:'#2a3300'});
+function walkStart(M_,s){const d=dogs.find(d=>d.owner===M_.giver);if(!d){mNext();return}M_.dog=d;d.mode=null;d.state='follow';d.lead=player;
+  const p=player.pos,a0=Math.atan2(p.z/ERZ,p.x/ERX);M_.stops=[];for(let k=1;k<=s.n;k++){const a=a0+k*.55;M_.stops.push(freeSpot(Math.cos(a)*ERX*1.18,Math.sin(a)*ERZ*1.18))}M_.si=0;M_.sniff=0;
+  M_.cleanup=()=>{if(M_.dog){M_.dog.lead=null;M_.dog.mode=null}miniHide()};toast('Sesia ti segue: portala alle tappe sui Baluardi',3.5)}
+function walkUpdate(M_,dt){const d=M_.dog,q=M_.stops[M_.si],p=player.pos,dp=d.m.g.position;
+  const near=Math.hypot(p.x-q[0],p.z-q[1])<4.5,dogNear=Math.hypot(dp.x-p.x,dp.z-p.z)<6;
+  if(near&&dogNear){M_.sniff+=dt;if(M_.sniff>2){M_.si++;M_.sniff=0;floatText(dp,pick(['Snif snif!','Bau!','Ha trovato un bastone!','Pipì strategica.']),'#fff',1.4);AU.pick();if(M_.si>=M_.stops.length){mNext();return null}}}else M_.sniff=0;
+  miniShow(`<h4>🐕 A spasso con Sesia</h4><div class="mrow"><span>Tappe ${M_.si}/${M_.stops.length}</span><span>${dogNear?'Sesia è con te':'<b style="color:#ff6b6b">Aspetta Sesia!</b>'}</span></div>${near?`<p>Sesia annusa…</p>`+fill(M_.sniff/2):''}`);
+  return{x:q[0],z:q[1]}}
+function fetchStart(M_,s){const d=dogs.find(d=>d.owner===M_.giver);M_.dog=d;M_.got=0;M_.ball=null;bringGiver(M_,3);
+  MINI={kind:'fetch',key(e){if(e.code==='KeyE'||e.code==='KeyJ'){e.preventDefault();if(!e.repeat)throwBall(M_);return true}return false},tap(a){if(a==='punch'||a==='talk')throwBall(M_)}};
+  M_.cleanup=()=>{MINI=null;if(M_.ball){scene.remove(M_.ball.m);M_.ball=null}if(d){d.mode=null;d.lead=null}freeGiver(M_);miniHide()};say(M_.giver,'Lanciale la pallina! Premi E.',3)}
+function throwBall(M_){if(M_.ball)return;const [fx,fz]=player.fwd,m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),ballM);m.castShadow=true;scene.add(m);
+  const p=player.pos;M_.ball={m,x:p.x+fx*.5,z:p.z+fz*.5,y:1.5,vx:fx*11,vz:fz*11,vy:4.2,st:'fly'};M_.dog.mode='lost';AU.ui();say(M_.giver,'Vai Sesia!',1.2)}
+function fetchUpdate(M_,dt){const d=M_.dog,b=M_.ball,dg=d.m.g.position;
+  if(b){if(b.st==='fly'){b.vy-=18*dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;if(b.y<.09){b.y=.09;b.vy*=-.35;b.vx*=.6;b.vz*=.6;if(Math.abs(b.vy)<.6){b.vy=0;b.st='ground'}}
+      const tmp={x:b.x,z:b.z};resolve(tmp,.1);if(tmp.x!==b.x||tmp.z!==b.z){b.vx*=-.4;b.vz*=-.4;b.x=tmp.x;b.z=tmp.z}}
+    const tx=b.st==='mouth'?player.pos.x:b.x,tz=b.st==='mouth'?player.pos.z:b.z,dd=Math.hypot(tx-dg.x,tz-dg.z);
+    if(b.st!=='fly'||dd>3){const a=Math.atan2(tx-dg.x,tz-dg.z);d.yaw=angLerp(d.yaw,a,dt*10);const sp=dd>1?12:0;dg.x+=Math.sin(d.yaw)*sp*dt;dg.z+=Math.cos(d.yaw)*sp*dt;resolve(dg,.3);d.walk+=dt*sp*2.2;d.m.g.rotation.y=d.yaw;dogAnim(d.m,d.walk,Math.min(1,sp/3),dt)}
+    if(b.st==='ground'&&dd<.8){b.st='mouth';floatText(dg,'Presa!','#fff',1.2)}
+    if(b.st==='mouth'){d.m.head.getWorldPosition(b.m.position);b.m.position.y-=.05;if(Math.hypot(player.pos.x-dg.x,player.pos.z-dg.z)<1.6){scene.remove(b.m);M_.ball=null;M_.got++;d.mode=null;AU.pick();floatText(dg,'Bau! '+M_.got+'/3','#ffd23f',1.4);if(M_.got>=3){mNext();return}}}
+    else b.m.position.set(b.x,b.y,b.z)}
+  miniShow(`<h4>🎾 Pallina per Sesia</h4><div class="mrow"><span>Riportate ${M_.got}/3</span></div><p>${M_.ball?'Sesia corre!':'Premi <kbd>E</kbd> (o Pugno) per lanciare la pallina'}</p>`)}
+
+/* ================= RADUNARE LA CUMPA ================= */
+function gatherStart(M_){const others=npcs.filter(n=>n.alive);M_.crew=others;
+  // chi è troppo lontano si avvicina un po'
+  for(const n of others){if(n.dist(player)>80){const c=NAV.filter(o=>{const d=Math.hypot(o.x-player.pos.x,o.z-player.pos.z);return d>25&&d<65});const o=pick(c);if(o)n.pos.set(o.x,0,o.z)}if(n.state==='fight')calm(n)}
+  M_.cleanup=()=>miniHide();toast('Avvicinati a ognuno per chiamarlo: ti seguirà',3.5)}
+function gatherUpdate(M_,dt){let best=null,bd=1e9,joined=0;
+  for(const n of M_.crew){if(n.follow){joined++;continue}const d=n.dist(player);if(d<4.5&&n.alive){n.follow=true;n.state='wander';n.dest=null;say(n,pick(GATHER_LINES[n.c.id]||['Arrivo!']),2.5);AU.ui();joined++;continue}if(d<bd){bd=d;best=n}}
+  if(joined>=M_.crew.length){toast('Tutta la Cumpa è con te!',3);mNext();return null}
+  miniShow(`<h4>👥 Raduna la Cumpa</h4><div class="mrow"><span>Con te: ${joined}/${M_.crew.length}</span></div><p>${M_.crew.map(n=>`<b style="color:${n.follow?'#62f08a':'#9a9aa6'}">${n.c.name}</b>`).join(' · ')}</p>`);
+  return best?{x:best.pos.x,z:best.pos.z}:null}
+// chi segue cammina dietro di te, in fila
+function followAI(n,dt){const fl=npcs.filter(o=>o.follow),i=fl.indexOf(n),[fx,fz]=player.fwd,row=Math.floor(i/3)+1,col=(i%3-1)*1.6;
+  const tx=player.pos.x-fx*(1.8*row)+fz*col,tz=player.pos.z-fz*(1.8*row)-fx*col,dx=tx-n.pos.x,dz=tz-n.pos.z,d=Math.hypot(dx,dz);n.mv.set(0,0);
+  if(d>60){const [x,z]=freeSpot(tx,tz);n.pos.set(x,0,z);return}
+  if(d>.9){const a=Math.atan2(dx,dz);n.yaw=angLerp(n.yaw,a,dt*8);const s=Math.min(d*1.6,player.moving>5?9:n.c.speed*1.15);n.mv.set(Math.sin(a)*s,Math.cos(a)*s)}
+  else n.yaw=angLerp(n.yaw,player.yaw,dt*4);
+  if(n.t.say<=0&&Math.random()<dt*.04)say(n,pick(WALK_LINES[n.c.id]||['…']),3)}
+function crewHere(M_,r=16){return npcs.filter(n=>n.follow).every(n=>n.dist(player)<r)}
+function releaseCrew(){for(const n of npcs)if(n.follow){n.follow=false;n.state='wander';n.dest=null;n.node=null;n.t.wait=rnd(1,3)}}
+
+/* ================= TABELLA DEI NUOVI PASSI ================= */
+const MSTEP={
+  drift:{start(M_,s){const [x,z]=freeSpot(LM.officina[0]+8,LM.officina[1]+7);const car=makeBMW();car.position.set(x,0,z);car.rotation.y=Math.PI/2;M_.car=car;M_.objs.push(car);M_.inCar=false;M_.tl=s.time||90;
+      M_.cleanup=()=>{if(DRIVE)driveExit();miniHide()}},
+    update(M_,s,dt){if(!M_.inCar){const c=M_.car.position;if(Math.hypot(player.pos.x-c.x,player.pos.z-c.z)<3.4){M_.inCar=true;driveEnter(M_.car);say(M_.giver,'Trattamelo bene, eh!',2)}
+        miniShow(`<h4>🏎️ Il BMW nero di Mario</h4><p>Raggiungi il BMW parcheggiato davanti all'officina</p>`);return{x:c.x,z:c.z}}
+      M_.tl-=dt;const d=DRIVE;if(!d)return null;
+      if(d.pts>=s.goal){toast('DRIFT KING! '+Math.round(d.pts)+' punti',3.5);AU.cheer();driveExit();mNext();return null}
+      if(M_.tl<=0){driveExit();mFail('Tempo scaduto: '+Math.round(d.pts)+' punti su '+s.goal);return null}
+      miniShow(`<h4>🏎️ Drift col BMW nero</h4><div class="mrow"><span>Punti <b>${Math.round(d.pts)}</b>/${s.goal}</span><span>${d.comboT>0?'<b style="color:#ffd23f">DRIFT x'+(d.mul||1)+'</b>':''}</span><span>⏱ ${Math.max(0,M_.tl)|0}s</span></div>`+fill(d.pts/s.goal,'#ffd23f')+`<p>Freno a mano: <kbd>SPAZIO</kbd>${touchMode?' (Salta)':''} · in curva derapa e tieni il gas</p>`);return null}},
+  gym:{start:gymStart,update(M_,s,dt){gymUpdate(M_,dt);return null}},
+  cali:{start:caliStart,update(M_,s,dt){caliUpdate(M_,dt);return null}},
+  quiz:{start:quizStart,update(M_,s,dt){quizUpdate(M_,dt);return null}},
+  spy:{start:spyStart,update(M_,s,dt){return spyUpdate(M_,dt)}},
+  walkdog:{start:walkStart,update(M_,s,dt){return walkUpdate(M_,dt)}},
+  fetch:{start:fetchStart,update(M_,s,dt){fetchUpdate(M_,dt);return null}},
+  gather:{start:gatherStart,update(M_,s,dt){return gatherUpdate(M_,dt)}},
+  meet:{start(M_,s){const p=s.at==='club'?(VENUES.find(v=>v.id==='club').out||LM.barriera):LM[s.at];const [x,z]=freeSpot(p[0],p[1]);M_.target={x,z};if(s.night){M_.prevTod=todName}M_.cleanup=()=>miniHide()},
+    update(M_,s,dt){const t=M_.target,d=Math.hypot(player.pos.x-t.x,player.pos.z-t.z),ok=crewHere(M_);
+      miniShow(`<h4>👥 ${s.txt}</h4><p>${ok?'Tutta la Cumpa è con te':'<b style="color:#ffd23f">Aspetta gli altri, sono rimasti indietro</b>'}</p>`);
+      if(d<4.5&&ok){mNext();return null}return t}},
+  bocce:{start(M_){bocceStart(M_)},update(M_,s,dt){bocceUpdate(M_,dt);return null}}};
+
+/* ================= FILMATI: generatore per i dialoghi a due e scene con tutta la Cumpa ================= */
+function timeLines(ls){let t=0;return ls.map(([w,txt])=>{const l=[t,w,txt];t+=Math.max(2.3,txt.length/17+.9);return l})}
+function genCine(ls,extra){const lines=timeLines(ls),last=lines[lines.length-1],dur=last[0]+Math.max(2.6,last[2].length/17+1.2);
+  const cam=[[0,'two']];lines.forEach(([t,w],i)=>{if(i===0)return;cam.push([t,w==='g'?'ovP':w==='p'?'ovG':'high'])});
+  return{dur,lines,cam,pose(c,P,G,t,dt){MC.base(c,P,'p',dt);MC.base(c,G,'g',dt);if(t>dur-2.2){MC.cheer(G,t);MC.thumb(P)}extra&&extra(c,P,G,t,dt)}}}
+const RWD='★ Ricompensa: +15 vita massima';
+// scene di gruppo
+let gcine=null;
+function grpStart(G,M_,done){if(!player||!player.alive)return false;
+  const cast=[player,...npcs.filter(n=>n.alive&&(n.follow||G.all))];if(cast.length<2)return false;
+  const fy=player.yaw,f=new THREE.Vector3(Math.sin(fy),0,Math.cos(fy)),s=new THREE.Vector3(-f.z,0,f.x),R=2.8;
+  let cx=player.pos.x+f.x*3,cz=player.pos.z+f.z*3;search:for(let r=0;r<40;r+=1.2)for(let a=0;a<6.28;a+=.4){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(!blocked(x,z,R+1.2)){cx=x;cz=z;break search}}const C=new THREE.Vector3(cx,0,cz);
+  const n=cast.length,spots=cast.map((a,i)=>{const ph=.95+i/(n-1)*(Math.PI*2-1.9);return C.clone().addScaledVector(f,-Math.cos(ph)*R).addScaledVector(s,Math.sin(ph)*R)});
+  if(G.night)setTod('notte');
+  const c={grp:true,G,M:M_,t:0,done,cast,spots,C,mid:C,f,s,R,g:cast[1],props:new THREE.Group(),st:{},lines:timeLines(G.lines)};
+  c.dur=c.lines[c.lines.length-1][0]+4;if(G.photo===true){const pl=c.lines.find(l=>l[1]==='p');c.photoT=(pl?pl[0]:c.dur-5)+1.8;c.dur=Math.max(c.dur,c.photoT+4)}else c.photoT=G.photo;scene.add(c.props);G.build&&G.build(c);
+  for(const a of cast){a.gc=true;a.mv.set(0,0);a.kb.set(0,0);a.vy=0;a.m.g.visible=true}
+  mcine=c;mode='cine';closeDialog();$('toast').classList.remove('on');toastT=0;toggleBig(false);
+  $('hud').hidden=true;labels.style.display='none';$('touch').hidden=true;$('cine').hidden=false;$('cineTxt').textContent='';$('cineName').textContent=M_.D.title;miniHide();
+  requestAnimationFrame(()=>$('cine').classList.add('on'));return true}
+function grpUpdate(dt){const c=mcine,G=c.G;c.t+=dt;const t=c.t;
+  let ln=null;for(const l of c.lines)if(t>=l[0])ln=l;let talking=ln&&t<ln[0]+ln[2].length/17+.6?ln[1]:null;if(talking===player.c.id)talking='p';
+  const photo=c.photoT&&t>=c.photoT&&t<c.photoT+3.2,dance=G.dance&&t>=G.dance;
+  c.cast.forEach((a,i)=>{const m=a.m,p=c.spots[i];a.pos.copy(p);m.g.position.copy(p);resetPose(m);
+    const face=photo?Math.atan2(-c.f.x,-c.f.z):Math.atan2(c.C.x-p.x,c.C.z-p.z);m.g.rotation.set(0,face,0);a.yaw=face;
+    const me=a.p?'p':a.c.id,clip=dance?'Dance_Loop':talking===me?'Idle_Talking_Loop':'Idle_Loop';play(m,clip,{fade:.3});m.mixer.update(dt);
+    if(photo){if(i%3===0)MC.thumb(m);else if(i%3===1)MC.cheer(m,t+i);else MC.head(m,i%2?1:-1)}
+    if(G.cheer&&t>=G.cheer&&!dance)MC.cheer(m,t+i*.4);
+    if(a.c.id==='nigo'&&G.hand&&t>=G.hand[0]&&t<G.hand[1])poseHandstand(m,t)});
+  // camera
+  let pos,look;const sp=talking&&talking!=='g'?c.cast.find(a=>(a.p?'p':a.c.id)===talking):null;
+  if(photo){pos=c.C.clone().addScaledVector(c.f,-(c.R+3.6)).setY(1.5);look=c.C.clone().setY(1.15)}
+  else if(sp&&((t*10|0)%2===0||true)&&ln&&t-ln[0]>.2&&(c.lines.indexOf(ln)%3)!==0){const d=new THREE.Vector3(c.C.x-sp.pos.x,0,c.C.z-sp.pos.z).normalize();pos=sp.pos.clone().addScaledVector(d,2.4).addScaledVector(new THREE.Vector3(-d.z,0,d.x),.6).setY(1.75);look=sp.pos.clone().setY(1.5)}
+  else if(dance){const a=t*.35;pos=c.C.clone().add(new THREE.Vector3(Math.cos(a)*7,3.2,Math.sin(a)*7));look=c.C.clone().setY(1)}
+  else{pos=c.C.clone().addScaledVector(c.f,-(c.R+6)).setY(2.8);look=c.C.clone().setY(1.1)}
+  if(!c.cp)c.cp=pos.clone();c.cp.lerp(pos,Math.min(1,dt*3));camera.position.copy(c.cp);camera.lookAt(look);sunAt(c.C);
+  if(photo&&!c.st.flash){c.st.flash=1;const f=$('fade');f.style.background='#fff';f.classList.add('on');AU.tone(2200,.08,{type:'square',vol:.08});setTimeout(()=>{f.classList.remove('on');setTimeout(()=>f.style.background='',400)},140)}
+  if(ln){const who=ln[1]==='p'?player.c.name:ln[1]===''?'':(CHARS.find(x=>x.id===ln[1])||{}).name||'',full=ln[2].replace(/\{p\}/g,player.c.name),txt=full.slice(0,Math.floor((t-ln[0])*40));
+    const el=$('cineTxt');el.textContent='';if(who){const b=document.createElement('b');b.textContent=who+': ';el.appendChild(b)}el.appendChild(document.createTextNode(who?'«'+txt+(txt.length>=full.length-4?'»':''):txt))}
+  if(t>=c.dur)grpEnd()}
+function grpEnd(){const c=mcine;if(!c)return;mcine=null;scene.remove(c.props);
+  for(const a of c.cast){a.gc=false;resetPose(a.m);a.m.g.rotation.set(0,a.yaw,0)}
+  camYaw=player.yaw+Math.PI;
+  $('cine').classList.remove('on');$('cine').hidden=true;$('hud').hidden=false;labels.style.display='';$('touch').hidden=!touchMode;mode='game';c.done&&c.done()}
+const GCS={};
+
+/* ================= LE NUOVE MISSIONI ================= */
+Object.assign(MISS,{
+  mario_drift:{giver:'mario',title:'Drift col BMW nero',timer:0,
+    pitch:'Ho appena rifatto le gomme al BMW nero. Va provato… di traverso. Te la senti di fare un po\' di drift fuori dai Baluardi?',ok:'Le chiavi sono nel cruscotto. Non farmi piangere.',
+    done:'Hai sentito come canta? Le gomme sono finite ma ne valeva la pena.',
+    steps:[{t:'drift',txt:'Sali sul BMW nero e fai 2500 punti di drift',goal:2500,time:100}]},
+  abbru_gym:{giver:'abbru',title:'Allenamento con Abbru',
+    pitch:'Oggi braccia. Curl coi manubri, dieci ripetizioni perfette. Vieni in palestra?',ok:'Ti aspetto in palestra. Porta l\'asciugamano.',
+    done:'Dieci su dieci! Vedo già le vene. Domani gambe, non scappare.',
+    steps:[{t:'goto',txt:'Vai alla palestra di Abbru',at:'palestra',msg:'Abbru: «Eccoti! Prendi i manubri.»'},{t:'gym',txt:'Curl coi manubri: 10 ripetizioni',reps:10}]},
+  nigo_cali:{giver:'nigo',title:'Calisthenics con Nigo',
+    pitch:'Ti insegno la verticale. Quindici secondi in equilibrio e sei dei nostri. Ci vediamo al Parco dell\'Allea?',ok:'All\'Allea c\'è l\'erba morbida. Se cadi, cadi bene.',
+    done:'Quindici secondi! La psicologia dice che chi sta a testa in giù vede le cose da un altro punto di vista.',
+    steps:[{t:'goto',txt:'Vai al Parco dell\'Allea',at:'allea',msg:'Nigo: «Scaldiamo i polsi e su!»'},{t:'cali',txt:'Tieni la verticale per 15 secondi',hold:15}]},
+  mathias_spy:{giver:'mathias',title:'Pedinamento',
+    pitch:'C\'è un tipo col cappello nero che gira per il centro con una borsa frigo. Sospetto. Lo seguiamo?',ok:'Regola numero uno: mai troppo vicino. Regola numero due: quando si gira, statua.',
+    done:'Il fornitore segreto di gorgonzola… lo sospettavo da settimane. Ottimo lavoro, collega.',
+    steps:[{t:'spy',txt:'Pedina il tipo col cappello nero',dest:'stazione'},{t:'npc',txt:'Racconta tutto a Mathias'}]},
+  youssef_study:{giver:'youssef',title:'Sessione di studio',
+    pitch:'Domani ho l\'esame e studiare da solo mi annoia. Mi fai compagnia in biblioteca? Ti faccio qualche domanda.',ok:'Ci vediamo in biblioteca. Silenzio e niente telefono. Tranne il mio.',
+    done:'Bravo! Ti sei meritato la password del Wi-Fi di casa mia. Scherzo, quella non la sa nessuno.',
+    steps:[{t:'goto',txt:'Vai in biblioteca',at:'biblioteca',msg:'Youssef: «Siediti, apro gli appunti.»'},{t:'quiz',txt:'Rispondi alle domande di Youssef',n:6}]},
+  ema_walk:{giver:'emmanuel',title:'A spasso con Sesia',
+    pitch:'Oggi ho la videochiamata di lavoro e Sesia deve uscire. La porti tu a fare il giro dei Baluardi? Poi giocate con la pallina.',ok:'Tienila vicina, che se vede un gatto addio.',
+    done:'È stanchissima e felicissima. Sesia ti ha appena promosso a zio ufficiale.',
+    steps:[{t:'walkdog',txt:'Porta Sesia alle tappe sui Baluardi',n:4},{t:'fetch',txt:'Lancia la pallina a Sesia (E)',n:3},{t:'npc',txt:'Riporta Sesia da Emmanuel'}]},
+  cumpa_bocce:{giver:['gabriele','mario','abbru'],title:'Torneo al bocciodromo',group:1,
+    pitch:'I nonni del bocciodromo ci hanno sfidato. Hanno scommesso la cena! Raduna tutta la Cumpa e andiamo a vincere.',ok:'Chiama tutti, ci vediamo al bocciodromo. La cena la pagano loro.',
+    done:'Cena pagata dai nonni! Leggende del bocciodromo.',
+    steps:[{t:'gather',txt:'Raduna tutta la Cumpa'},{t:'meet',txt:'Tutti al bocciodromo',at:'bocciodromo'},{t:'bocce',txt:'Vinci la sfida a bocce (4 punti)'}]},
+  cumpa_foto:{giver:['mathias','emmanuel','youssef'],title:'La foto della Cumpa',group:1,
+    pitch:'Non abbiamo neanche una foto tutti insieme. Inaccettabile. Raduna la Cumpa sotto la Cupola di San Gaudenzio.',ok:'Io porto la macchina fotografica, voi portate le facce belle.',
+    done:'Questa la stampo e la metto in salotto.',
+    steps:[{t:'gather',txt:'Raduna tutta la Cumpa'},{t:'meet',txt:'Tutti sotto la Cupola',at:'gaudenzio'}]},
+  cumpa_serata:{giver:['nigo','abbru','gabriele'],title:'Serata al Baluardo Club',group:1,
+    pitch:'Stasera si esce. Tutti. Nessuna scusa, neanche «domani lavoro». Raduna la Cumpa e andiamo al Baluardo Club.',ok:'Vestiti bene. Io intanto preparo i passi.',
+    done:'Serata leggendaria. Domani nessuno si ricorderà niente tranne Mathias.',
+    steps:[{t:'gather',txt:'Raduna tutta la Cumpa'},{t:'meet',txt:'Tutti al Baluardo Club',at:'club'}]}});
+
+// filmati a due per le nuove missioni (inizio e fine)
+Object.assign(MCS,{
+  mario_drift:{start:genCine([['g','{p}, vieni qua. Lo vedi questo BMW nero?'],['p','Quello che lucidi ogni domenica?'],['g','Gomme nuove, assetto sistemato. Va provato di traverso.'],['g','Fuori dai Baluardi c\'è spazio. Freno a mano e gas, come ti ho insegnato.'],['p','Tu non mi hai mai insegnato niente.'],['g','Appunto. Impara guidando.']]),
+    end:genCine([['g','Ho visto il fumo da qui. Che spettacolo.'],['p','Le gomme… forse sono un po\' finite.'],['g','Le gomme si cambiano, i ricordi restano. Questa la racconto per anni.'],['',RWD]])},
+  abbru_gym:{start:genCine([['g','{p}! Ti vedo moscio. Quanti curl fai di solito?'],['p','Curl… tipo i capelli?'],['g','No. Manubri. Bicipiti. Vita.'],['g','Vieni in palestra: dieci ripetizioni perfette e ti offro lo shaker.']],(c,P,G,t)=>{if(t<3)poseFlex(G,.6+.4*Math.sin(t*3))}),
+    end:genCine([['g','Ma guardalo! Il pump è reale!'],['p','Non sento più le braccia.'],['g','È il segno che stanno crescendo. Tieni, proteine al cioccolato.'],['',RWD]],(c,P,G,t)=>{if(t>1&&t<5){const k=.6+.4*Math.sin(t*4);poseFlex(G,k);poseFlex(P,k)}})},
+  nigo_cali:{start:genCine([['g','Sai qual è la posizione più onesta del mondo? A testa in giù.'],['p','E perché?'],['g','Perché non puoi fingere: o stai su o cadi. L\'ho letto in un libro di psicologia.'],['g','Andiamo all\'Allea, ti insegno.']],(c,P,G,t)=>{if(t>2&&t<6)poseHandstand(G,t)}),
+    end:genCine([['g','Quindici secondi! Sei nato per stare al contrario.'],['p','Mi gira ancora la testa.'],['g','È il sangue che va al cervello. Ti farà diventare più intelligente. Forse.'],['',RWD]],(c,P,G,t)=>{if(t>3&&t<7)poseHandstand(G,t)})},
+  mathias_spy:{start:genCine([['g','Non girarti. Il tipo col cappello nero, vicino alla fontana.'],['p','Quello con la borsa frigo?'],['g','Esatto. Passa di qui tre volte al giorno. Stessi orari. Troppo preciso.'],['g','Seguilo. Io osservo dall\'alto. Come sempre.']],(c,P,G,t)=>{if(t<3){G.binoHead.visible=true;G.binoChest.visible=false;MC.bino(G)}}),
+    end:genCine([['p','Era il fornitore di gorgonzola del bar!'],['g','Tre chili. Al giorno. Il Caffè della Cupola nasconde qualcosa.'],['p','Tipo un panino molto buono?'],['g','…sì. Mi hai convinto. Andiamo a indagare con la bocca.'],['',RWD]])},
+  youssef_study:{start:genCine([['g','{p}, domani ho l\'esame di reti e ho studiato… quasi niente.'],['p','Quanto è quasi niente?'],['g','Ho studiato come automatizzare lo studio. Non ha funzionato.'],['g','Vieni in biblioteca e fammi da compagno. Ti faccio qualche domanda anche io.']],(c,P,G,t)=>{if(t<3)MC.type(G,t)}),
+    end:genCine([['g','Promosso! Mi sa che l\'esame lo passi tu al posto mio.'],['p','Ci provo, ma non ho studiato niente.'],['g','Nessuno studia niente. Tieni, una chiavetta con tutti gli appunti. Criptata.'],['',RWD]],(c,P,G,t)=>{if(t>2&&t<5)MC.type(G,t)})},
+  ema_walk:{start:genCine([['g','{p}! Ti prego, ho una call tra cinque minuti.'],['p','E Sesia?'],['g','Esatto. Deve uscire. Giro dei Baluardi e un po\' di pallina.'],['g','Non darle da mangiare. Anche se ti guarda così.']]),
+    end:genCine([['g','Eccola! Guarda come scodinzola.'],['p','Ha riportato la pallina tre volte. Quasi.'],['g','Per Sesia quasi è già un record. Grazie, sei ufficialmente zio.'],['',RWD]])},
+  cumpa_bocce:{start:genCine([['g','{p}, emergenza. I nonni del bocciodromo ci hanno sfidato.'],['p','E cosa c\'è in palio?'],['g','La cena. E l\'onore della Cumpa.'],['g','Chiama tutti. Al bocciodromo vinciamo noi.']])},
+  cumpa_foto:{start:genCine([['g','Ho controllato: non esiste una foto della Cumpa al completo.'],['p','Davvero? Neanche una?'],['g','Nessuna. Mario fuma in tutte, Abbru si flette in tutte.'],['g','Raduna tutti sotto la Cupola. Stavolta la facciamo bene.']])},
+  cumpa_serata:{start:genCine([['g','Stasera si esce. Tutti insieme.'],['p','Anche Youssef?'],['g','Anche Youssef. Gli spegniamo il computer di nascosto.'],['g','Raduna la Cumpa, ci vediamo davanti al Baluardo Club.']],(c,P,G,t)=>{if(t>6)play(G,'Dance_Loop',{fade:.3})})}});
+
+// scene finali con tutta la Cumpa
+Object.assign(GCS,{
+  cumpa_bocce:{end:{cheer:12,lines:[['gabriele','Abbiamo vinto! I nonni sono senza parole.'],['mario','Ho visto bocciare gente per quarant\'anni. Mai così.'],['nigo','Psicologicamente erano già battuti quando siamo arrivati.'],['mathias','Il nonno con la coppola barava. L\'ho visto. Ma abbiamo vinto lo stesso.'],['p','Stasera si mangia gratis!'],['abbru','Io ordino doppia porzione di proteine.'],['',RWD]]}},
+  cumpa_foto:{end:{photo:true,lines:[['mathias','Allora: Abbru davanti, Mario dietro, che è alto.'],['abbru','Posso fare la posa del bicipite?'],['mario','Posso spegnere la sigaretta dopo la foto?'],['emmanuel','Sesia vuole stare in mezzo.'],['youssef','Ho messo l\'autoscatto. Dieci secondi.'],['gabriele','Questa foto tra vent\'anni vale oro.'],['p','Tutti a dire… CUMPA!'],['',RWD]]}},
+  cumpa_serata:{end:{night:1,dance:9,lines:[['nigo','Eccoci! Il Baluardo Club è nostro.'],['youssef','Ho hackerato la playlist. Solo pezzi buoni.'],['gabriele','Offro io il primo giro. Solo il primo, eh.'],['p','Si balla!'],['',RWD]]}}});
+for(const k in GCS){const e=GCS[k].end;if(e)e.all=false}
+
+// battute quando li chiami e mentre ti seguono
+const GATHER_LINES={nigo:['Arrivo! Faccio la strada in verticale.','Ci sto, ma prima dieci flessioni.'],youssef:['Salvo il file e arrivo.','Ok, metto il PC in standby.'],emmanuel:['Sesia, andiamo!','Arriviamo, io e la piccola.'],mathias:['Lo sapevo che mi avresti chiamato.','Ti stavo già seguendo, in realtà.'],mario:['Spengo la sigaretta e vengo.','Chiudo l\'officina e arrivo.'],gabriele:['Se c\'è da guadagnare, ci sono.','Arrivo, ma solo se offre qualcuno.'],abbru:['Vengo correndo, così faccio cardio.','Ci sto! Riscaldamento fatto.']};
+const WALK_LINES={nigo:['Camminare è meditazione in movimento.','Qualcuno vuole vedere una verticale al volo?'],youssef:['Il GPS dice che siamo in ritardo.','Ho contato i passi: 2.314.'],emmanuel:['Sesia, piano!','Fermi tutti, Sesia deve annusare.'],mathias:['Quel piccione ci segue da tre isolati.','Il semaforo dura 47 secondi. Ho controllato.'],mario:['Questa strada ha più buche della mia Panda.','Chi ha un accendino?'],gabriele:['Quell\'appartamento lì vale almeno 200 mila.','Investimento, ragazzi. Mattone.'],abbru:['Allunghiamo il passo, è cardio gratis.','Sento i polpacci che crescono.']};
+
+/* ================= DIALOGHI: più battute, storie e chiacchiere tra amici ================= */
+const MORE={
+  nigo:{how:['Oggi ho fatto 50 flessioni prima di colazione. Poi ho fatto colazione e ne ho fatte altre 50.','Sto leggendo un libro sull\'intelligenza emotiva. Mi sto commuovendo da solo.','Bene! Ho scoperto che la verticale cura anche il mal di testa. Credo.'],
+    gossip:['Nigo legge libri di psicologia a testa in giù. Dice che entrano meglio.','Ho visto Nigo fare la verticale sulla panchina del Broletto. Applausi.']},
+  youssef:{how:['Ho riscritto il mio programma tre volte. Adesso funziona, ma non so perché.','Bene, ho installato Linux sul frigo. Adesso il latte è open source.','Mi hanno chiesto di sistemare il Wi-Fi del bar. Ora va più veloce del 5G.'],
+    gossip:['Youssef ha un computer con più ventole di un phon.','Se Youssef dice «due minuti», prepara il pranzo.']},
+  emmanuel:{how:['Sesia oggi ha conosciuto un gatto. Nessuno dei due ne è uscito bene.','Tutto ok, ho cambiato gli occhiali. Adesso vedo i piccioni in 4K.','Bene, Sesia ha imparato a dare la zampa. La sinistra. Solo la sinistra.'],
+    gossip:['Emmanuel parla con Sesia come se fosse una persona. E lei risponde.','Emmanuel è l\'unico che resta calmo quando Mario guida.']},
+  mathias:{how:['Bene. Ho notato che il bar ha cambiato le tazzine. Nessun altro se n\'è accorto.','Tranquillo. Ho contato le finestre del Broletto: 46. Domani ricontrollo.','Tutto in ordine. Tranne il tuo laccio sinistro.'],
+    gossip:['Mathias sa chi ha mangiato l\'ultimo biscottino. Ma non lo dice.','Mathias ha previsto il risultato del Novara tre volte di fila.']},
+  mario:{how:['Bene, ho rifatto i freni alla Panda di mia zia. Adesso frena anche troppo.','Tutto ok. Il BMW nero è lucido come uno specchio. Non toccarlo.','Stanco. Ho passato la mattina sotto una macchina. Letteralmente.'],
+    gossip:['Mario riconosce un motore dal rumore. Anche al telefono.','Il BMW nero di Mario è più pulito di casa sua.']},
+  gabriele:{how:['Benissimo, ho visto un bilocale in centro. Prezzo onesto. Quasi.','Sto facendo due conti… se risparmio il caffè per vent\'anni mi compro un garage.','Bene! Ho letto tre annunci immobiliari prima di colazione.'],
+    gossip:['Gabriele conosce il prezzo al metro quadro di ogni via di Novara.','Gabriele dice che un giorno comprerà il Castello. Lo dice seriamente.']},
+  abbru:{how:['Gambe ieri, quindi oggi cammino come un pinguino.','Benissimo. Ho appena finito il terzo pasto della mattina.','Mi sento grosso. Più grosso di ieri. Meno di domani.'],
+    gossip:['Abbru porta lo shaker anche al cinema.','Abbru ha chiamato i suoi manubri per nome. Uno si chiama Gino.']}};
+for(const c of CHARS){const m=MORE[c.id];if(!m)continue;c.dlg.how.push(...m.how);c.dlg.gossip.push(...m.gossip)}
+const STORY={
+  nigo:['Una volta ho fatto la verticale sul ponte del Ticino. Un pescatore mi ha chiesto se avevo perso qualcosa. Gli ho detto: «Solo la paura».','Al matrimonio di mio cugino ho fatto la verticale durante il lancio del bouquet. L\'ho preso coi piedi.','Il mio libro preferito di psicologia dice che le persone ti ricordano per come le fai sentire. Per questo regalo biscottini di Novara a tutti.'],
+  youssef:['Una notte il sito della mia università è andato giù. Mi hanno chiamato alle tre. L\'ho sistemato in pigiama, col gatto del vicino sulla tastiera.','Ho programmato un bot che ordina il kebab quando il mio frigo è vuoto. Una settimana ne sono arrivati undici.','Da piccolo in Marocco smontavo le radio del nonno. Lui si arrabbiava, poi mi chiedeva di aggiustare la televisione.'],
+  emmanuel:['Sesia l\'ho trovata in un giorno di pioggia vicino al Laghetto. Mi ha seguito fino a casa e non se n\'è più andata.','Una volta ho perso gli occhiali nel Parco dell\'Allea. Sesia li ha ritrovati. Erano nella sua cuccia.','Al compleanno di Abbru Sesia ha mangiato metà torta. Abbru ha detto che erano proteine buttate.'],
+  mathias:['Un giorno ho visto due persone scambiarsi una valigetta in Piazza Martiri. Dentro c\'erano… due torte di compleanno. Sorpresa organizzata male.','Ho ritrovato il portafoglio di Gabriele tre volte. Ogni volta conteneva più scontrini che soldi.','Una volta ho previsto che Mario avrebbe perso le chiavi. Le aveva in mano.'],
+  mario:['Una volta ho riparato un motore con una forcina e una gomma da masticare. Va ancora.','Il BMW nero l\'ho comprato rotto da un signore di Trecate. Sei mesi di sabati, ma adesso è perfetto.','Un cliente mi ha portato la macchina dicendo che faceva un rumore strano. Era un gatto nel cofano. Sta bene, l\'ha adottato Emmanuel per un giorno.'],
+  gabriele:['Il mio primo affare? Ho venduto le figurine doppie a scuola con il 20% di commissione. Avevo nove anni.','Ho un quaderno con i prezzi di ogni casa di Novara dal 2015. Quando sarò ricco lo pubblico.','Una volta ho fatto un\'offerta per una casa solo per vedere la faccia dell\'agente. Mi ha detto di sì. Ho dovuto fingere un malore.'],
+  abbru:['Il primo giorno in palestra alzavo 10 chili. Oggi alzo 10 chili per ogni braccio. Progressi.','Una volta ho fatto 200 squat per scommessa. Il giorno dopo ho preso l\'ascensore per scendere un piano.','Mia nonna dice che sono troppo grosso. Poi mi chiede di spostarle l\'armadio.']};
+// chiacchiere tra amici quando si incontrano
+const BANTER=[
+  ['mario','gabriele','Gabri, quanto mi dai per il BMW nero?','Mario, quella macchina vale più di un monolocale. Non te lo posso permettere.'],
+  ['abbru','nigo','Nigo, oggi petto?','Nigo fa solo verticali, Abbru. Il petto si allena da solo.'],
+  ['youssef','mathias','Mathias, mi hai visto entrare in biblioteca?','Alle 9:14. Con le scarpe slacciate.'],
+  ['emmanuel','abbru','Abbru, non dare proteine a Sesia!','Ma guarda che spalle che sta mettendo su!'],
+  ['gabriele','youssef','Youssef, mi fai un sito per vendere case?','Ok, ma voglio il 10% di commissione.'],
+  ['mathias','mario','Mario, la sigaretta di oggi è la nona.','Mathias, smettila di contarle che mi fai venire l\'ansia.'],
+  ['nigo','emmanuel','Emmanuel, lo sai che i cani capiscono le emozioni?','Lo so. Sesia capisce anche quando ho fame.']];
+
+/* ================= CHAT LIBERA: scrivi tu e l'amico risponde ================= */
+const CHAT={},AIKEY_LS='cumpa_ai_key';let chatBusy=false,chatMode=false;
+const aiKey=()=>localStorage.getItem(AIKEY_LS)||'';
+const PERSONA={
+  nigo:'Basso e muscoloso, fa la verticale ovunque, legge libri di psicologia e cita frasi motivazionali. Gentile ma permaloso se lo provochi sulla statura.',
+  youssef:'Ragazzo di origine marocchina, nerd del computer, programmatore. Battute da informatico, parla di codice, Linux, Wi-Fi. Ama il kebab.',
+  emmanuel:'Ragazzo nero con gli occhiali, calmissimo e affettuoso. Ha un cane, Sesia, di cui parla sempre. Pulisce spesso gli occhiali.',
+  mathias:'Grande osservatore, nota ogni dettaglio, conta le cose, fa previsioni. Parla in modo misterioso e preciso.',
+  mario:'Alto, magro, pelato, occhiali, fuma. Meccanico, ha un\'officina e un BMW nero che adora. Parla di motori, frasi brevi, un po\' brontolone.',
+  gabriele:'Pelato, pensa sempre a soldi, case e investimenti immobiliari. Fa conti continuamente, un po\' tirchio ma simpatico.',
+  abbru:'Occhiali, fissato con la palestra, proteine, bicipiti e cardio. Entusiasta, motiva tutti ad allenarsi.'};
+function sysPrompt(c){const others=CHARS.filter(x=>x.id!==c.id).map(x=>x.name+' ('+PERSONA[x.id].split('.')[0]+')').join('; ');
+  return `Sei ${c.name}, un personaggio del videogioco «La Cumpa», ambientato a Novara (Piemonte). La Cumpa è un gruppo di sette amici: ${c.name} e ${others}.
+Il tuo carattere: ${PERSONA[c.id]}
+Stai parlando a voce, per strada a Novara, con il tuo amico ${player.c.name}, che fa parte della Cumpa. Missioni fatte insieme finora: ${missDone.size}.
+Rispondi sempre in italiano informale, da amico, nel tuo stile. Massimo due o tre frasi brevi, senza elenchi, senza emoji in eccesso, senza azioni tra asterischi.
+Puoi citare luoghi veri di Novara (Cupola di San Gaudenzio, Duomo, Broletto, Castello Visconteo, Baluardi, Parco dell'Allea, stazione, stadio Silvio Piola) e cose novaresi come gorgonzola, biscottini di Novara, paniscia.
+Resta nel personaggio. Il gioco è per tutti: niente volgarità pesanti, niente contenuti offensivi. Se ti chiedono cose fuori luogo, cambia discorso con una battuta.`}
+// risposte senza IA: parole chiave + carattere del personaggio
+const TOPICS=[
+  ['saluto',/\b(ciao|ehi|hey|we|uè|ue|salve|buongiorno|buonasera|yo)\b/],
+  ['stato',/come (stai|va|butta)|tutto (bene|ok)|che fai|cosa fai/],
+  ['grazie',/grazie|gentile|sei un grande|ti voglio bene/],
+  ['insulto',/scemo|stupido|idiota|brutto|sfigato|ciccione|nano|pelato|fai schifo/],
+  ['cane',/sesia|cane|cagnolin|bau/],
+  ['soldi',/soldi|euro|casa|case|affitt|mutuo|invest|ricco|lavoro|stipendio/],
+  ['palestra',/palestra|allen|muscol|pesi|bicipit|proteine|squat|cardio|addominali/],
+  ['verticale',/verticale|calisthenic|equilibrio|flession|trazion/],
+  ['computer',/computer|pc|codice|program|wifi|wi-fi|internet|hack|linux|telefono|app/],
+  ['auto',/auto|macchina|bmw|drift|motore|panda|gomme|guidare|meccanic|officina/],
+  ['fumo',/fum|sigarett|accendino/],
+  ['cibo',/fame|mangi|gorgonzola|biscott|paniscia|pizza|kebab|panino|cena|pranzo|caff[eè]|birra/],
+  ['novara',/novara|cupola|gaudenzio|duomo|castello|broletto|baluard|allea|stazione|piola/],
+  ['bocce',/bocce|bocciodromo|nonni/],
+  ['psicologia',/psicolog|libro|leggere|ansia|triste|felice|emozion|stress/],
+  ['missione',/missione|aiut|favore|cosa (posso|devo) fare|serve una mano/],
+  ['amico',/nigo|youssef|emmanuel|\bema\b|mathias|mario|gabriele|gabri|abbru/],
+  ['amore',/ragazza|ragazzo|fidanzat|amore|crush|innamorat/],
+  ['domanda',/\?\s*$/]];
+const BRAIN={
+  nigo:{saluto:['Ué {p}! Hai visto che spalle oggi?'],stato:['Benissimo, stamattina verticale da quaranta secondi.','Sto leggendo un capitolo sull\'autostima. Mi sento fortissimo.'],grazie:['Figurati {p}. Il libro dice che la gratitudine allunga la vita.'],insulto:['Guarda che sono basso ma arrivo dappertutto.','Il mio libro dice di contare fino a dieci. Sono a tre.'],
+    cane:['Sesia è più equilibrata di molte persone che conosco.'],soldi:['I soldi non danno la felicità. La verticale sì.'],palestra:['Abbru fa i pesi, io uso il mio corpo. Più elegante.'],verticale:['La verticale è vita. Mani larghe, pancia dura, sguardo tra le mani.','Se vuoi ti insegno: all\'Allea, sull\'erba.'],
+    computer:['Youssef dice che il mio telefono ha più virus di un ospedale.'],auto:['Con Mario in macchina faccio meditazione. Per sopravvivere.'],fumo:['Fumare? Mario, smettila. Dillo anche tu, {p}.'],cibo:['Biscottini di Novara: energia per tre verticali.'],novara:['Dalla Cupola si vede tutto. A testa in giù ancora meglio.'],
+    bocce:['A bocce serve concentrazione. Psicologia pura.'],psicologia:['Sai che il cervello non distingue un sorriso vero da uno finto? Prova a sorridere.','Il libro dice: ascolta prima di rispondere. Ti ascolto.'],missione:['Se ti serve una mano chiedimi, ho due mani forti.'],amico:['La Cumpa è la mia famiglia scelta.'],amore:['L\'amore è come la verticale: serve equilibrio.'],
+    domanda:['Domanda interessante. Ci penso a testa in giù e ti dico.'],x:['Interessante. Lo annoto nel mio quaderno di psicologia.','Mh, capisco. Sai cosa ci vorrebbe adesso? Una verticale.','Ci sta, {p}. Ci sta.']},
+  youssef:{saluto:['Ciao {p}, aspetta che chiudo il terminale.'],stato:['Sto compilando. Va tutto bene finché non va tutto male.','Bene, ho appena risolto un bug creandone due.'],grazie:['Prego. Mi paghi in kebab.'],insulto:['Interessante. Lo salvo nel log.','Attento, so dove abita il tuo router.'],
+    cane:['Sesia ha più follower di me. Devo rivedere la strategia.'],soldi:['Gabriele mi ha chiesto un algoritmo per comprare case. Gli ho dato una calcolatrice.'],palestra:['L\'unico peso che alzo è il portatile.'],verticale:['Nigo fa le verticali, io faccio le query verticali.'],
+    computer:['Hai provato a spegnere e riaccendere?','Linux. La risposta è sempre Linux.','Il Wi-Fi di Piazza Duomo? Diciamo che lo conosco bene.'],auto:['L\'auto di Mario ha più elettronica del mio PC. E fuma di più.'],fumo:['Mario fuma, il mio PC surriscalda. Siamo pari.'],cibo:['Kebab, sempre kebab. Con tutto.','La paniscia è buona ma non si mangia sulla tastiera.'],
+    novara:['Novara ha un buon Wi-Fi in stazione. Fidati.'],bocce:['A bocce calcolo le traiettorie. Poi tiro a caso.'],psicologia:['Nigo mi ha diagnosticato «troppo schermo». Ha ragione, ma non glielo dico.'],missione:['Se ti serve un aiuto tecnico, sono qui.'],amico:['La Cumpa è il mio server di backup emotivo.'],amore:['Amore? Ho una relazione stabile col mio PC.'],
+    domanda:['Bella domanda. Faccio una ricerca e ti mando il link.'],x:['Ok, dato registrato.','Interessante. Me lo appunto in un file .txt.','Capito. Elaborazione in corso…']},
+  emmanuel:{saluto:['Ehi {p}! Sesia, saluta!'],stato:['Bene, Sesia oggi è stata bravissima. Quasi.','Tutto tranquillo, ho appena pulito gli occhiali.'],grazie:['Ma figurati. Sesia ti ringrazia con una leccata.'],insulto:['Non farmi togliere gli occhiali.','Sesia ha sentito. Non è contenta.'],
+    cane:['Sesia è la cagnolina più buona di Novara. Non lo dico perché è mia.','Le piace correre sui Baluardi e odiare i gatti.'],soldi:['I soldi vanno quasi tutti in crocchette.'],palestra:['Abbru vuole portare Sesia in palestra. Gliel\'ho vietato.'],verticale:['Sesia una volta ha provato a imitare Nigo. È stata una giornata strana.'],
+    computer:['Youssef mi ha messo un\'app per tracciare Sesia. Va più veloce dell\'app.'],auto:['In macchina con Mario Sesia si nasconde sotto il sedile. Anch\'io.'],fumo:['Mario, il fumo a Sesia non piace.'],cibo:['Non dare il gorgonzola a Sesia. Lo dico per esperienza.'],
+    novara:['Il Parco del Laghetto è il posto preferito di Sesia.'],bocce:['Al bocciodromo Sesia vuole rincorrere le bocce. Sempre.'],psicologia:['Con Sesia non serve lo psicologo. Ti guarda e passa tutto.'],missione:['Se ti serve una mano, io e Sesia ci siamo.'],amico:['Vogliamo bene a tutti, nella Cumpa. Sesia di più.'],amore:['Sesia è gelosa, meglio non parlarne davanti a lei.'],
+    domanda:['Mmh, non lo so. Chiedo a Sesia.'],x:['Ahah, giusto.','Ci sta. Sesia annuisce.','Capito, {p}. Mi piace come ragioni.']},
+  mathias:{saluto:['{p}. Ti ho visto arrivare.'],stato:['Bene. Sto osservando.','Tutto sotto controllo. Quasi tutto.'],grazie:['L\'avevo previsto.'],insulto:['Lo sapevo che l\'avresti detto.','Interessante. La tua voce è salita di due toni.'],
+    cane:['Sesia ha nascosto un osso sotto la terza panchina dell\'Allea. Non dirlo a Emmanuel.'],soldi:['Gabriele ha controllato il portafoglio quattro volte oggi.'],palestra:['Abbru ha fatto 214 passi in più di ieri.'],verticale:['Nigo cade sempre a sinistra. Ho le statistiche.'],
+    computer:['Youssef ha due computer accesi anche quando dorme.'],auto:['Il BMW di Mario ha un graffio sul paraurti. Lui non lo sa ancora.'],fumo:['Mario è alla sigaretta numero otto. Le conto.'],cibo:['Il bar della Cupola ha cambiato fornitore di gorgonzola. L\'ho notato.'],
+    novara:['Sulla Cupola oggi ci sono undici piccioni. Ieri erano dieci.'],bocce:['Il nonno con la coppola al bocciodromo bara. Ne sono quasi certo.'],psicologia:['Stai bene? Hai toccato il naso due volte. Segno di pensieri.'],missione:['Ho qualcosa da osservare insieme a te. Parliamone.'],amico:['Della Cumpa so tutto. Davvero tutto.'],amore:['Ho notato come guardi una certa persona. Non dico chi.'],
+    domanda:['Risposta breve: sì. Risposta lunga: dipende da cosa hai notato tu.'],x:['Interessante. Me lo segno.','Mh. Hai le scarpe slacciate, comunque.','Lo avevo già notato.']},
+  mario:{saluto:['Ué {p}. Che c\'è da aggiustare?'],stato:['Stanco. Ho le mani nere fino ai gomiti.','Bene, il BMW parte al primo colpo. È quello che conta.'],grazie:['Ma va, figurati.'],insulto:['Guarda che ti smonto come una Panda.','Ti passo sopra col BMW. Piano, però.'],
+    cane:['Sesia una volta si è addormentata nel bagagliaio della Panda.'],soldi:['I soldi? Finiscono tutti in pezzi di ricambio.'],palestra:['La mia palestra è sollevare motori.'],verticale:['Nigo a testa in giù, io sotto le macchine. Siamo simili.'],
+    computer:['Youssef voleva collegare il BMW al Wi-Fi. Gli ho tolto le chiavi.'],auto:['Il BMW nero va che è una meraviglia. Freno a mano e via.','Se senti un rumore strano, non è il motore. È Gabriele che si lamenta del prezzo della benzina.'],fumo:['Lo so, lo so. Smetto domani.','Questa è l\'ultima. Della mattina.'],cibo:['Un panino al gorgonzola e sono a posto per il pomeriggio.'],
+    novara:['Fuori dai Baluardi c\'è lo spazio perfetto per fare il drift.'],bocce:['A bocce sono forte. Ho la mano ferma, da meccanico.'],psicologia:['Nigo dice che ho troppo stress. Il motore mi rilassa.'],missione:['Se mi aiuti in officina ti faccio provare il BMW.'],amico:['Sono tutti un po\' matti, ma sono i miei.'],amore:['Il mio amore è il BMW nero. Non dirlo a nessuno.'],
+    domanda:['Boh. Chiedi a Mathias, lui sa tutto.'],x:['Mh. Ok.','Va bene, va bene.','Capito. Passami la chiave da 13 intanto.']},
+  gabriele:{saluto:['{p}! Hai visto quanto costano le case in centro?'],stato:['Bene, sto facendo due conti.','Benissimo, ho risparmiato due euro sul caffè.'],grazie:['Prego. Questo è gratis. Il prossimo no.'],insulto:['Ehi, questo ti costa una commissione.','Rispetto, prego. Sono un futuro proprietario terriero.'],
+    cane:['Emmanuel spende più in crocchette che io in affitto.'],soldi:['Mattone, {p}. Il mattone non tradisce mai.','Ho calcolato che se compro un monolocale adesso, nel 2045 sono ricco.'],palestra:['Abbru spende 80 euro al mese di proteine. Investimento sbagliato.'],verticale:['Nigo sa stare a testa in giù. Io so far stare in piedi un mutuo.'],
+    computer:['Youssef mi deve fare un sito. Gratis, spero.'],auto:['Il BMW di Mario consuma come un condominio.'],fumo:['Mario spende in sigarette quanto una rata del mutuo.'],cibo:['Pranzo al sacco, si risparmia. Il gorgonzola però lo compro.'],
+    novara:['Vicino alla Cupola un attico costa una fortuna. Ma vale tutto.'],bocce:['Al bocciodromo ho scommesso la cena con i nonni. Dobbiamo vincere.'],psicologia:['Nigo dice che sono ansioso per i soldi. Ha ragione, ma costa poco ammetterlo.'],missione:['Ho un affare per le mani. Parliamone.'],amico:['La Cumpa è il mio investimento migliore. Rendimento altissimo.'],amore:['L\'amore è bello, ma hai visto i prezzi dei ristoranti?'],
+    domanda:['Dipende. Quanto mi costa rispondere?'],x:['Interessante. Ci si può guadagnare?','Ok, segno tutto sul quaderno.','Mh, bell\'idea. Facciamo a metà?']},
+  abbru:{saluto:['Ué {p}! Oggi braccia o gambe?'],stato:['Gonfio! Ho appena finito petto.','Bene, sto al quinto pasto della giornata.'],grazie:['Grazie a te, campione!'],insulto:['Ripetilo dopo cento flessioni.','Questo mi motiva. Grazie.'],
+    cane:['Sesia ha delle zampe posteriori incredibili. Fa squat naturali.'],soldi:['I soldi li spendo in proteine. Investimento sul corpo.'],palestra:['La palestra è la mia seconda casa. Anzi, la prima.','Dai, vieni ad allenarti con me! Ti trasformo in due mesi.'],verticale:['Nigo fa le verticali, io gli faccio da spotter.'],
+    computer:['Youssef mi ha fatto un\'app per contare le ripetizioni. Conta più di quante ne faccio.'],auto:['In macchina con Mario faccio isometria. Per la paura.'],fumo:['Mario, il fumo distrugge il cardio!'],cibo:['Pollo e riso. Poi riso e pollo. Poi un biscottino di Novara, ogni tanto.'],
+    novara:['Il giro dei Baluardi di corsa è il miglior cardio della città.'],bocce:['Le bocce le lancio fortissimo. Anche troppo.'],psicologia:['Nigo dice che l\'allenamento è anche mentale. Infatti il mio cervello è gonfio.'],missione:['Hai voglia di allenarti? Ho la sfida perfetta.'],amico:['La Cumpa è la mia squadra. Squadra che si allena insieme resta insieme.'],amore:['Prima la palestra, poi l\'amore. Prima i bicipiti, sempre.'],
+    domanda:['Non lo so, ma intanto fai dieci squat.'],x:['Grande! Questo è lo spirito.','Ci sta! Pump mentale.','Sì sì! Respira e spingi.']}};
+const GENERIC=['saluto','stato','domanda'];
+function localReply(c,text){const t=' '+text.toLowerCase()+' ',B=BRAIN[c.id];let topic='x';const hit=TOPICS.filter(([k,re])=>re.test(t)&&B[k]).map(([k])=>k);
+  topic=hit.find(k=>!GENERIC.includes(k))||hit[0]||'x';
+  if(topic!=='x'&&!GENERIC.includes(topic)&&hit.includes('saluto'))return (pick(B.saluto).split(/[.!?]/)[0]+'! '+pick(B[topic])).replace(/\{p\}/g,player.c.name);
+  if(topic==='amico'){const f=CHARS.find(x=>x.id!==c.id&&new RegExp(x.name.toLowerCase().slice(0,4)).test(t));if(f){const line=pick(f.dlg.gossip);return Math.random()<.5?line:'Ah, '+f.name+'? '+pick(B.x)}}
+  return pick(B[topic]).replace(/\{p\}/g,player.c.name)}
+async function aiReply(c,hist){const key=aiKey();if(!key)return null;
+  const body={model:'claude-opus-5-5',max_tokens:2000,output_config:{effort:'low'},fallbacks:'default',system:sysPrompt(c),messages:hist};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok){const e=new Error((data&&data.error&&data.error.message)||('HTTP '+r.status));e.status=r.status;throw e}
+  if(data.stop_reason==='refusal')return{text:null,content:null};
+  const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();return{text,content:data.content}}
+function chatOpen(){const n=dlgNpc;if(!n)return;chatMode=true;$('chatF').hidden=false;$('dlgOpts').innerHTML='<button data-k="chatx"><kbd>Esc</kbd>Basta chiacchiere</button>';
+  $('dlgText').textContent=aiKey()?P(pick(n.c.dlg.greet))+' (Scrivi quello che vuoi.)':P(pick(n.c.dlg.greet))+' Dimmi tutto.';
+  const i=$('chatIn');i.value='';i.placeholder='Scrivi a '+n.c.name+'…';setTimeout(()=>i.focus(),30)}
+function chatClose(){chatMode=false;$('chatF').hidden=true;$('chatIn').blur()}
+async function chatSend(){const n=dlgNpc,i=$('chatIn'),txt=i.value.trim();if(!n||!txt||chatBusy)return;i.value='';chatBusy=true;
+  const c=n.c,H=CHAT[c.id]||(CHAT[c.id]=[]);if(H.length>=24)H.length=0;H.push({role:'user',content:txt});
+  const you=document.createElement('small');you.className='you';you.textContent=player.c.name+': '+txt;
+  $('dlgText').textContent='';$('dlgText').append(you,document.createTextNode('…'));
+  let reply=null,content=null;
+  try{const r=await aiReply(c,H);if(r){reply=r.text;content=r.content}}catch(e){console.warn(e);if(e.status===400&&H.length>1){H.splice(0,H.length-1);try{const r=await aiReply(c,H);if(r){reply=r.text;content=r.content}}catch(e2){}}
+    if(!reply&&(e.status===401||e.status===403))toast('Chiave IA non valida: rispondo senza IA',3)}
+  if(!reply){reply=localReply(c,txt);content=null}
+  H.push({role:'assistant',content:content&&content.length?content:reply});
+  chatBusy=false;if(dlgNpc!==n)return;$('dlgText').textContent='';$('dlgText').append(you,document.createTextNode(reply));say(n,reply.length>90?reply.slice(0,88)+'…':reply,4);AU.ui()}
+// interfaccia: campo di testo nel dialogo e impostazioni IA
+(()=>{const f=document.createElement('form');f.id='chatF';f.hidden=true;f.innerHTML='<input id="chatIn" autocomplete="off" maxlength="220"><button type="submit">Invia</button>';$('dlgText').after(f);
+  f.addEventListener('submit',e=>{e.preventDefault();chatSend()});
+  $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){chatClose();dlgLine(P(pick(dlgNpc.c.dlg.how)))}});
+  $('chatIn').addEventListener('keyup',e=>e.stopPropagation());
+  const b=document.createElement('button');b.id='aiBtn';b.title='Chat con l\'IA';b.textContent='🤖';$('sndBtn').after(b);
+  const box=document.createElement('div');box.id='aiBox';box.hidden=true;box.innerHTML=`<div><h3>🤖 Chat con l'IA</h3>
+  <p>Nei dialoghi scegli <b>«💬 Scrivi tu»</b> e scrivi quello che vuoi: l'amico ti risponde.</p>
+  <p>Senza chiave rispondono con frasi già pronte, scelte in base a quello che scrivi. Con una chiave API di Anthropic rispondono davvero, con l'IA di Claude, ognuno col suo carattere.</p>
+  <p class="small">La chiave resta solo in questo browser e viene mandata solo ad api.anthropic.com. Ogni messaggio ha un piccolo costo sul tuo account Anthropic.</p>
+  <input id="aiKeyIn" type="password" placeholder="Chiave API (sk-ant-…)" autocomplete="off"><div class="row"><button id="aiSave">Salva</button><button id="aiDel">Rimuovi chiave</button><button id="aiClose">Chiudi</button></div><p id="aiState" class="small"></p></div>`;document.body.appendChild(box);
+  const st=()=>$('aiState').textContent=aiKey()?'Stato: IA attiva ✅':'Stato: risposte senza IA';
+  b.onclick=()=>{box.hidden=false;$('aiKeyIn').value='';st()};$('aiClose').onclick=()=>box.hidden=true;
+  $('aiSave').onclick=()=>{const v=$('aiKeyIn').value.trim();if(v){localStorage.setItem(AIKEY_LS,v);$('aiKeyIn').value=''}st()};
+  $('aiDel').onclick=()=>{localStorage.removeItem(AIKEY_LS);st()};
+  box.addEventListener('keydown',e=>e.stopPropagation());})();
+
+/* ================= COLLEGAMENTI col resto del gioco ================= */
+{const _npcAI=npcAI;npcAI=function(n,dt){if(n.gc)return;if(n.follow&&n.alive&&n.state!=='fight'&&n.state!=='talk'){followAI(n,dt);return}_npcAI(n,dt);
+  // chiacchiere tra amici
+  if(n.alive&&n.state==='wander'&&n.t.say<=0&&Math.random()<dt*.03){for(const [a,b,la,lb] of BANTER){if(n.c.id!==a)continue;const o=npcs.find(x=>x.c.id===b&&x.alive&&x.state==='wander'&&n.dist(x)<6);if(o){say(n,la,3.5);setTimeout(()=>{if(o.alive)say(o,lb,3.8)},2600);break}}}}}
+{const _pedAI=pedAI;pedAI=function(n,dt){if(n.spy){spyAI(n,dt);return}_pedAI(n,dt)}}
+{const _anim=animate;animate=function(a,dt,now){if(a.gc)return;_anim(a,dt,now)}}
+{const _mcu=mcineUpdate;mcineUpdate=function(dt){if(mcine&&mcine.grp){grpUpdate(dt);return}_mcu(dt)}}
+{const _emc=endMCine;endMCine=function(){if(mcine&&mcine.grp){grpEnd();return}_emc()}}
+{const _smc=startMCine;startMCine=function(kind,M_,done){const G=GCS[M_.id]&&GCS[M_.id][kind];if(G)return grpStart(G,M_,()=>{releaseCrew();done&&done()});if(kind==='end'&&M_.D.group)releaseCrew();return _smc(kind,M_,done)}}
+{const _mf=mFail;mFail=function(why){if(mission&&mission.cleanup){try{mission.cleanup()}catch(e){console.warn(e)}mission.cleanup=null}releaseCrew();_mf(why)}}
+{const _mc=mClear;mClear=function(){if(mission&&mission.cleanup){try{mission.cleanup()}catch(e){console.warn(e)}mission.cleanup=null}_mc()}}
+{const _uc=updateCamera;updateCamera=function(dt){if(MINI&&MINI.cam){MINI.cam(dt);return}_uc(dt)}}
+{const _pc=playerCtl;playerCtl=function(dt){if(DRIVE){driveCtl(dt);return}if(MINI&&MINI.lock){player.mv.set(0,0);player.moving=0;return}_pc(dt)}}
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(mode!=='game'||dlgNpc)return;
+  if(MINI&&MINI.key&&MINI.key(e)){e.stopImmediatePropagation();return}
+  if(DRIVE&&['KeyE','KeyJ','KeyK','KeyF','KeyX'].includes(e.code)){e.stopImmediatePropagation();return}
+  if(DRIVE&&e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();K.Space=true}},true);
+$('tbtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||mode!=='game')return;const a=b.dataset.a;
+  if(DRIVE&&a==='jump'){DRIVE.hbT=.6;e.stopImmediatePropagation();e.preventDefault();return}
+  if(MINI&&MINI.tap){MINI.tap(a);e.stopImmediatePropagation();e.preventDefault()}},true);
+// nel cambio personaggio o KO non resta niente appeso
+{const _sg=startGame;startGame=function(id,data){if(DRIVE)driveExit();if(MINI){MINI=null;miniHide()}releaseCrew&&npcs.forEach(n=>n.follow=false);return _sg(id,data)}}
+window.__m3={get DRIVE(){return DRIVE},get MINI(){return MINI},BOC,MSTEP,nextMiss,localReply,get mcine(){return mcine}};
 
 /* ================= LOOP ================= */
 const clock=new THREE.Clock();
