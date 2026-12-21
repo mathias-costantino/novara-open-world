@@ -2355,7 +2355,7 @@ function startGame(id,data){
 const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function updObj(){let h='';
   if(mission){h+=`<b class="mt">${mission.D.title}</b><div class="ms">${mission.txt}${mission.dist!=null?' · <i>'+Math.round(mission.dist)+' m</i>':''}</div>`;if(mission.timer>0)h+=`<div class="mtime${mission.timer<15?' low':''}">⏱ ${fmtT(mission.timer)}</div>`;h+='<button id="mcancel">Annulla (X)</button><hr>'}
-  else{const g=npcs.filter(canGive).length;if(g)h+=`<div class="ms">Parla con chi ha il <b class="qq">!</b> per una missione</div><hr>`}
+  else{const g=npcs.filter(canGive).length;if(g)h+=`<div class="ms">Parla con chi ha il <b class="qq">!</b> e scegli la missione</div>`;if(typeof GSPOTS!=="undefined"&&GSPOTS.some(s=>!missDone.has(s.k)))h+=`<div class="ms">Missioni di gruppo: vai a un punto <b style="color:#c792ff">👥 viola</b></div>`;if(g||h)h+=`<hr>`}
   h+=`Missioni ${missDone.size}/${missTotal()}<br>Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`;if($('obj').innerHTML!==h)$('obj').innerHTML=h}
 $('obj').addEventListener('click',e=>{if(e.target.id==='mcancel')mFail('Annullata')});
 
@@ -3154,6 +3154,57 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
   if(scOpen){if(['Escape','Enter','Space','KeyE','KeyP'].includes(e.code)){e.preventDefault();scClose()}e.stopImmediatePropagation();return}
   if(e.code==='KeyP'&&mode==='game'&&!dlgNpc&&!MINI&&!DRIVE){e.stopImmediatePropagation();recapOpen()}},true);
 
+/* ================= SCEGLI LA MISSIONE + PUNTI DI GRUPPO SULLA MAPPA ================= */
+const isGroup=k=>Array.isArray(MISS[k].giver);
+// tutte le missioni che questo amico può darti adesso: le sue personali e quelle con tutta la Cumpa
+function availMiss(n){if(!n||n.p||!player)return[];const id=n.c.id;
+  return ALLMISS().filter(k=>{if(missDone.has(k))return false;const D=MISS[k],g=D.giver||k;if(D.req&&missDone.size<D.req)return false;return Array.isArray(g)?true:g===id})}
+const missLabel=k=>(isGroup(k)?'👥 ':'👤 ')+MISS[k].title+(isGroup(k)?' · con tutta la Cumpa':'');
+{const _dl=dlgLine;dlgLine=function(text,custom){_dl(text,custom);const n=dlgNpc;
+  if(custom||!n||canGive(n)||!availMiss(n).length)return;
+  const o=$('dlgOpts'),b=document.createElement('button');b.dataset.k='job';b.innerHTML='<kbd></kbd>★ Ti serve una mano?';o.prepend(b);[...o.children].forEach((x,i)=>{const kb=x.querySelector('kbd');if(kb)kb.textContent=i+1})}}
+{const _ch=choice;choice=function(k){const n=dlgNpc;if(!n)return;
+  if(k==='job'){const L=availMiss(n);if(!L.length)return _ch('how');
+    const mine=L.filter(x=>!isGroup(x)).length;
+    dlgLine(L.length===1?'Ho una cosa da fare. Ti va?':mine?'Ho un po\' di cose in ballo. Cosa ti va di fare?':'Per me niente, ma con tutta la Cumpa si può fare qualcosa. Scegli tu.',
+      L.map(x=>['m:'+x,missLabel(x)]).concat([['bye','Niente, ciao']]));return}
+  if(k.startsWith('m:')){const key=k.slice(2),D=MISS[key];if(!D)return;n.mkey=key;
+    dlgLine(D.pitch,[['acc','Ci sto! («'+D.title+'»)'],['job','← Altre missioni'],['bye','Magari dopo']]);return}
+  return _ch(k)}}
+
+// punti viola sulla mappa: ci vai, premi E e la Cumpa arriva da te
+const GSPOTS=[];let gspotsReady=false;
+function gspotsInit(){if(gspotsReady)return;gspotsReady=true;
+  const beamM=new THREE.MeshBasicMaterial({color:'#b56bff',transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
+    ringM=new THREE.MeshBasicMaterial({color:'#c792ff',transparent:true,opacity:.75,depthWrite:false});
+  for(const k of ALLMISS()){if(!isGroup(k))continue;const st=MISS[k].steps.find(s=>s.t==='meet');if(!st)continue;
+    const p=st.at==='club'?((VENUES.find(v=>v.id==='club')||{}).out||LM.barriera):LM[st.at];if(!p)continue;
+    const [x,z]=freeSpot(p[0]+(st.at==='club'?5:2),p[1]+(st.at==='club'?-4:2)),g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.9,26,20,1,true),beamM);beam.position.y=13;g.add(beam);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(1.3,1.7,40),ringM);ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+    GSPOTS.push({k,x,z,g,ring})}}
+function gspotNear(){if(mission||!player||!player.alive||mode!=='game')return null;
+  for(const s of GSPOTS)if(!missDone.has(s.k)&&Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<3.2)return s;return null}
+function gspotStart(s){const D=MISS[s.k],list=D.giver;
+  const giver=list.map(id=>npcs.find(n=>n.c.id===id&&n.alive)).find(n=>n&&!n.p)||npcs.find(n=>n.alive);if(!giver)return;
+  fadeTo(()=>{const [fx,fz]=player.fwd;let i=0;
+    for(const n of npcs){if(!n.alive)continue;if(n.state==='fight')calm(n);const a=Math.PI+(i-(npcs.length-1)/2)*.45,r=3+(i%2)*1.1;
+      const [x,z]=freeSpot(player.pos.x+Math.sin(Math.atan2(fx,fz)+a)*r,player.pos.z+Math.cos(Math.atan2(fx,fz)+a)*r);n.pos.set(x,0,z);n.follow=true;n.state='wander';n.dest=null;i++}
+    toast('Tutta la Cumpa è arrivata!',2.5);mStart(giver,s.k)})}
+{const _hud=updateHUD;updateHUD=function(dt){_hud(dt);gspotsInit();const t=performance.now()/1000;
+  for(const s of GSPOTS){const on=!mission&&!missDone.has(s.k);s.g.visible=on;if(on){s.ring.scale.setScalar(1+Math.sin(t*3)*.08)}}
+  const s=!dlgNpc&&!nearest(player,npcs.filter(n=>n.alive),3)&&gspotNear();
+  if(s){const h=(touchMode?'Parla':'E')+' · Missione di gruppo: '+MISS[s.k].title;if($('hint').textContent!==h)$('hint').textContent=h}}}
+{const _dm=drawMarks;drawMarks=function(c,k,ox,oz,big){_dm(c,k,ox,oz,big);if(mission)return;
+  for(const s of GSPOTS){if(missDone.has(s.k))continue;const X=s.x*k+ox,Y=s.z*k+oz,r=big?12:7;
+    c.fillStyle='#9b4dff';c.strokeStyle='#fff';c.lineWidth=big?2.5:1.5;c.beginPath();c.arc(X,Y,r,0,7);c.fill();c.stroke();
+    c.font=`${big?13:8}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('👥',X,Y+.5);c.textBaseline='alphabetic';
+    if(big){c.font='700 13px Rubik,sans-serif';c.lineWidth=4;c.strokeStyle='rgba(29,26,36,.9)';c.fillStyle='#d6b3ff';c.strokeText(MISS[s.k].title,X,Y-18);c.fillText(MISS[s.k].title,X,Y-18)}}}}
+addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||dlgNpc||(e.target&&e.target.tagName==='INPUT'))return;
+  if(nearest(player,npcs.filter(n=>n.alive),3))return;const s=gspotNear();if(s){e.stopImmediatePropagation();gspotStart(s)}},true);
+$('tbtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.dataset.a!=='talk'||dlgNpc||!player)return;
+  if(nearest(player,npcs.filter(n=>n.alive),3))return;const s=gspotNear();if(s){e.stopImmediatePropagation();e.preventDefault();gspotStart(s)}},true);
+
 /* ================= COLLEGAMENTI col resto del gioco ================= */
 {const _npcAI=npcAI;npcAI=function(n,dt){if(n.gc)return;if(n.follow&&n.alive&&n.state!=='fight'&&n.state!=='talk'){followAI(n,dt);return}_npcAI(n,dt);
   // chiacchiere tra amici
@@ -3176,7 +3227,7 @@ $('tbtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
   if(MINI&&MINI.tap){MINI.tap(a);e.stopImmediatePropagation();e.preventDefault()}},true);
 // nel cambio personaggio o KO non resta niente appeso
 {const _sg=startGame;startGame=function(id,data){if(DRIVE)driveExit();if(MINI){MINI=null;miniHide()}releaseCrew&&npcs.forEach(n=>n.follow=false);return _sg(id,data)}}
-window.__m3={get DRIVE(){return DRIVE},get MINI(){return MINI},BOC,MSTEP,nextMiss,localReply,get mcine(){return mcine}};
+window.__m3={GSPOTS,get DRIVE(){return DRIVE},get MINI(){return MINI},BOC,MSTEP,nextMiss,localReply,get mcine(){return mcine}};
 
 /* ================= LOOP ================= */
 const clock=new THREE.Clock();
