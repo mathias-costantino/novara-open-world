@@ -199,6 +199,65 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sc-list td{font-size:14px;vertical-align:middle}.sc-list td small{text-transform:none;letter-spacing:0;font-size:12px}.sc-list .st{color:#d29b00;font-size:17px;white-space:nowrap}.sc-list .pt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.sc-list .tm{color:#8a7f70;font-size:12px;text-align:right}
 .sc-list tr.no{opacity:.55}.sc-list tr.th td{font-weight:700;color:#8a7f70;font-size:12px;text-transform:uppercase;border-bottom:2px solid #d8c6a5;padding-top:12px}
 .lab.spyt b{color:#ff6b6b}
+/* ===== telefono e schermi piccoli: tutto più compatto, niente sopra al centro ===== */
+.mini-on #hint,.mini-on #help{display:none}
+@media (max-width:820px),(max-height:540px){
+  #me{left:8px;top:8px;padding:4px 8px 4px 4px;gap:6px;border-radius:10px;width:min(210px,calc(100vw - 130px))}
+  #me canvas{width:34px;height:34px;border-radius:7px}
+  #meName{font-size:13px;line-height:1.1}.bar{height:6px;margin-top:3px}#spName{font-size:10px;line-height:1.1;display:block}
+  #swap,#todBtn,#sndBtn,#scoreBtn{top:74px;min-height:30px;padding:3px 7px;font-size:11px;border-radius:8px}
+  #swap{left:8px;font-size:0;min-width:34px}#swap::before{content:'🔄';font-size:14px}
+  #todBtn{left:46px}#sndBtn{left:130px;min-width:34px;font-size:13px}#scoreBtn{left:168px;font-size:13px}
+  #zone{top:6px;font-size:12px}
+  #map{width:92px;height:92px;right:8px;top:8px;border-width:2px}
+  #obj{right:8px;top:108px;max-width:min(200px,42vw);font-size:11px;padding:4px 8px;line-height:1.25}
+  #obj .mt{font-size:12px}#obj .ms{margin:2px 0}#obj hr{margin:3px 0}#obj button{padding:2px 6px;font-size:11px;margin-top:2px}
+  #obj.inmis .mstat,#obj.inmis hr{display:none}
+  #obj .mtime{font-size:14px}
+  #mban{top:42%}#mban small{font-size:11px;letter-spacing:1px}#mban b{font-size:clamp(18px,4.6vw,30px)!important;line-height:1.05}
+  #toast{top:34px;font-size:12px;padding:6px 10px;border-radius:9px;max-width:min(380px,62vw);font-weight:700}
+  #wanted{top:26px;font-size:20px}
+  #hint{font-size:12px;padding:5px 10px}
+  .lab{font-size:11px}.lab i{width:44px;height:4px}.bub{font-size:11px;max-width:150px;padding:4px 7px}
+  .flt{font-size:15px}
+  #dlg{padding:8px 10px;border-radius:12px;border-bottom-width:4px;max-height:62vh;overflow:auto}
+  #dlg canvas{width:34px;height:34px}#dlgName{font-size:15px}#dlgText{font-size:14px;margin:6px 0 8px;min-height:0}
+  #dlgOpts{gap:5px}#dlgOpts button{padding:6px 9px;min-height:36px;font-size:13px;border-radius:8px}
+  #chatF{margin-bottom:6px}#chatF input{padding:7px 9px;font-size:15px}
+  #vmenu{padding:8px 10px}#vmTitle{font-size:15px}#vmText{font-size:14px;margin:4px 0 8px;min-height:0}#vmOpts button{min-height:36px;padding:6px 9px;font-size:13px}
+  #cine .cb{height:max(34px,9vh)}#cineName{font-size:16px}#cineTxt{font-size:13px;left:14vw;right:14vw}#cineSkip{min-height:30px;padding:3px 10px;font-size:12px}
+  #mini{padding:6px 10px;border-radius:10px;font-size:12px;line-height:1.3}
+  #mini h4{font-size:12px;margin:0 0 3px}#mini p{margin:3px 0}#mini kbd{font-size:10px}
+  #mini .mbar{height:12px;margin:4px 0}#mini .mfill{height:6px;margin:3px 0}
+  #mini .mq{font-size:13px}#mini .mopts{gap:4px}#mini .mopts button{min-height:34px;padding:6px 9px;font-size:13px}
+  .scb .sc-in{padding:12px 14px;font-size:13px}.scb h3{font-size:17px}.sc-stars{font-size:28px;margin:0 0 4px}.scb td{padding:4px 3px}
+  .sc-tot b{font-size:22px}.sc-head b{font-size:13px}
+  .touchmode #help{display:none}
+  .mini-on #obj{display:none}
+}
+/* telefono in orizzontale: il pannello del minigioco va tra joystick e pulsanti */
+@media (max-height:540px){
+  .touchmode #joy{width:104px;height:104px;left:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .touchmode #knob{left:32px;top:32px;width:40px;height:40px}
+  .touchmode #tbtns{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));grid-template-columns:repeat(2,56px);gap:7px}
+  .touchmode #tbtns button{width:56px;height:56px;font-size:11px}
+  #mini{left:132px;right:136px;width:auto;transform:none;bottom:calc(8px + env(safe-area-inset-bottom));max-height:46vh;overflow:auto}
+  body:not(.touchmode) #mini{left:50%;right:auto;width:min(460px,calc(100vw - 24px));transform:translateX(-50%)}
+  .touchmode #hint{bottom:calc(124px + env(safe-area-inset-bottom))}
+  #dlg{bottom:calc(6px + env(safe-area-inset-bottom));max-height:70vh}
+  #obj{max-height:calc(100vh - 230px);overflow:auto}
+}
+/* telefono in verticale: il pannello sta sopra i comandi, largo quanto lo schermo */
+@media (max-width:600px) and (min-height:541px){
+  #mini{left:8px;right:8px;width:auto;transform:none;bottom:calc(190px + env(safe-area-inset-bottom))}
+  .touchmode #tbtns{grid-template-columns:repeat(2,62px);gap:8px}.touchmode #tbtns button{width:62px;height:62px;font-size:12px}
+  .touchmode #joy{width:116px;height:116px}.touchmode #knob{left:35px;top:35px;width:44px;height:44px}
+  .touchmode #hint{bottom:calc(170px + env(safe-area-inset-bottom))}
+  #zone{top:112px;left:8px;transform:none}
+  #obj{top:108px}
+  #toast{top:auto;bottom:calc(290px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+  #mban{top:36%}
+}
 
 </style>
 </head>
@@ -1148,6 +1207,16 @@ function makeModel(c){
     m.dumbs=[['hand_l',hl,1],['hand_r',hr,-1]].map(([b,h,s])=>{const d=grp(b,o=>{const w=new THREE.Group();w.position.set(h.x+s*.085,h.y-.015,h.z+.02);o.add(w);
       part(new THREE.CylinderGeometry(.016,.016,.16,8),stl,0,0,0,w).rotation.x=Math.PI/2;for(const k of [-1,1])part(new THREE.CylinderGeometry(.055,.055,.05,14),mt,0,0,k*.09,w).rotation.x=Math.PI/2});d.visible=false;return d})}
   m.bills=grp('hand_r',o=>{part(B(.15,.02,.075),T('#8fc27a'),hr.x-.1,hr.y-.03,hr.z+.04,o)});m.bills.visible=false;
+  {const mkR=()=>{const r=new THREE.Group(),fr=T('#1b1e24',{roughness:.35,metalness:.3}),face=T('#15467a',{roughness:.45}),acc=T('#c6f432',{roughness:.4}),hole=T('#06080b',{roughness:.9});
+      part(new THREE.CylinderGeometry(.017,.015,.17,10),T('#f2f2f2',{roughness:.8}),0,.085,0,r);part(new THREE.CylinderGeometry(.02,.02,.012,10),fr,0,.003,0,r);
+      part(B(.06,.09,.03),fr,0,.205,0,r);
+      const hd=part(new THREE.CylinderGeometry(.125,.125,.032,28),face,0,.37,0,r);hd.rotation.x=Math.PI/2;hd.scale.set(1,1,1.16);
+      const rim=part(new THREE.TorusGeometry(.126,.011,8,32),acc,0,.37,0,r);rim.scale.set(1,1.16,1);
+      part(B(.16,.025,.034),fr,0,.33,0,r);
+      for(const [hx,hy] of [[0,.44],[-.05,.41],[.05,.41],[-.07,.36],[0,.37],[.07,.36],[-.05,.31],[.05,.31],[0,.29],[-.03,.47],[.03,.47]])for(const s of [-1,1])mesh(new THREE.CircleGeometry(.007,8),hole,hx,hy,s*.0165,r,false).rotation.y=s<0?Math.PI:0;
+      return r};
+    m.racket=grp('hand_r',o=>{const r=mkR();r.position.set(hr.x-.01,hr.y-.03,hr.z+.03);r.rotation.x=Math.PI/2;o.add(r)});m.racket.visible=false;
+    if(c.id==='gabriele')m.padelBack=grp('spine_03',o=>{const r=mkR();r.position.set(.02,.98,-.17);r.rotation.z=.38;o.add(r)})}
   m.laptop=new THREE.Group();m.laptop.visible=false;body.add(m.laptop);
   {const ly=1.08,al=T('#9aa2ad',{metalness:.6,roughness:.35});part(B(.34,.018,.24),al,0,ly,.36,m.laptop);const scr=part(B(.34,.23,.012),al,0,ly+.115,.245,m.laptop);scr.rotation.x=-.25;
    const glow=mesh(new THREE.PlaneGeometry(.31,.2),new THREE.MeshBasicMaterial({color:'#7fe0c0'}),0,ly+.115,.255,m.laptop,false);glow.rotation.x=-.25}
@@ -2356,7 +2425,7 @@ const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function updObj(){let h='';
   if(mission){h+=`<b class="mt">${mission.D.title}</b><div class="ms">${mission.txt}${mission.dist!=null?' · <i>'+Math.round(mission.dist)+' m</i>':''}</div>`;if(mission.timer>0)h+=`<div class="mtime${mission.timer<15?' low':''}">⏱ ${fmtT(mission.timer)}</div>`;h+='<button id="mcancel">Annulla (X)</button><hr>'}
   else{const g=npcs.filter(canGive).length;if(g)h+=`<div class="ms">Parla con chi ha il <b class="qq">!</b> e scegli la missione</div>`;if(typeof GSPOTS!=="undefined"&&GSPOTS.some(s=>!missDone.has(s.k)))h+=`<div class="ms">Missioni di gruppo: vai a un punto <b style="color:#c792ff">👥 viola</b></div>`;if(g||h)h+=`<hr>`}
-  h+=`Missioni ${missDone.size}/${missTotal()}<br>Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6`;if($('obj').innerHTML!==h)$('obj').innerHTML=h}
+  h+=`<div class="mstat">Missioni ${missDone.size}/${missTotal()}<br>Parlato con ${talked.size}/6<br>Battuti ${beaten.size}/6</div>`;$('obj').classList.toggle('inmis',!!mission);if($('obj').innerHTML!==h)$('obj').innerHTML=h}
 $('obj').addEventListener('click',e=>{if(e.target.id==='mcancel')mFail('Annullata')});
 
 /* ================= AGGIORNAMENTO GIOCO ================= */
@@ -2502,8 +2571,8 @@ function freeGiver(M_){const g=M_&&M_.giver;if(g&&g.state==='talk'&&dlgNpc!==g){
 /* ---- pannello dei minigiochi ---- */
 let MINI=null;
 const miniEl=document.createElement('div');miniEl.id='mini';miniEl.hidden=true;document.body.appendChild(miniEl);
-function miniShow(html){miniEl.hidden=false;if(miniEl.innerHTML!==html)miniEl.innerHTML=html}
-function miniHide(){miniEl.hidden=true;miniEl.innerHTML=''}
+function miniShow(html){miniEl.hidden=false;document.body.classList.add('mini-on');if(miniEl.innerHTML!==html)miniEl.innerHTML=html}
+function miniHide(){miniEl.hidden=true;document.body.classList.remove('mini-on');miniEl.innerHTML=''}
 const bar=(k,zone,col='#ffd23f')=>`<div class="mbar">${zone?`<i style="left:${zone[0]*100}%;width:${(zone[1]-zone[0])*100}%"></i>`:''}<b style="left:${Math.max(0,Math.min(1,k))*100}%;background:${col}"></b></div>`;
 const fill=(k,col='#62f08a')=>`<div class="mfill"><s style="width:${Math.max(0,Math.min(1,k))*100}%;background:${col}"></s></div>`;
 miniEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-q]');if(b&&MINI&&MINI.pick){e.preventDefault();MINI.pick(+b.dataset.q)}});
@@ -2985,6 +3054,144 @@ for(const k in GCS){const e=GCS[k].end;if(e)e.all=false}
 const GATHER_LINES={nigo:['Arrivo! Faccio la strada in verticale.','Ci sto, ma prima dieci flessioni.'],youssef:['Salvo il file e arrivo.','Ok, metto il PC in standby.'],emmanuel:['Sesia, andiamo!','Arriviamo, io e la piccola.'],mathias:['Lo sapevo che mi avresti chiamato.','Ti stavo già seguendo, in realtà.'],mario:['Spengo la sigaretta e vengo.','Chiudo l\'officina e arrivo.'],gabriele:['Se c\'è da guadagnare, ci sono.','Arrivo, ma solo se offre qualcuno.'],abbru:['Vengo correndo, così faccio cardio.','Ci sto! Riscaldamento fatto.']};
 const WALK_LINES={nigo:['Camminare è meditazione in movimento.','Qualcuno vuole vedere una verticale al volo?'],youssef:['Il GPS dice che siamo in ritardo.','Ho contato i passi: 2.314.'],emmanuel:['Sesia, piano!','Fermi tutti, Sesia deve annusare.'],mathias:['Quel piccione ci segue da tre isolati.','Il semaforo dura 47 secondi. Ho controllato.'],mario:['Questa strada ha più buche della mia Panda.','Chi ha un accendino?'],gabriele:['Quell\'appartamento lì vale almeno 200 mila.','Investimento, ragazzi. Mattone.'],abbru:['Allunghiamo il passo, è cardio gratis.','Sento i polpacci che crescono.']};
 
+/* ================= PADEL CLUB NOVARA ================= */
+const PAD={L:20,W:10};
+(()=>{const L=PAD.L,W=PAD.W;
+  const onGrass=(x,z)=>{const d=gx.getImageData(Math.round((x+GS)*gk),Math.round((z+GS)*gk),1,1).data;return d[1]>d[0]+8&&d[1]>d[2]+8};
+  const far=(x,z)=>Math.hypot(x-BOC.x,z-BOC.z)>32&&(!BOC.bar||Math.hypot(x-BOC.bar.x,z-BOC.bar.z)>22);
+  const fits=(x,z)=>{if(!far(x,z))return false;for(let i=-W/2-1.5;i<=W/2+1.5;i+=1.3)for(let j=-L/2-1.5;j<=L/2+1.5;j+=1.4)if(blocked(x+i,z+j,.5)||!onGrass(x+i,z+j))return false;return true};
+  const cands=[[150,-110],[160,90],[-60,165],[60,-165],[130,150],[-130,150],[175,-30],[-170,-100],[100,170],[-100,-170],[175,40],[-175,-20]];let at=null;
+  for(const [cx,cz] of cands){for(let r=0;r<44&&!at;r+=4)for(let a=0;a<6.28&&!at;a+=.45){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(fits(x,z))at=[x,z]}if(at)break}
+  if(!at)at=[150,-110];
+  const [x,z]=at;PAD.x=x;PAD.z=z;zone('padel','Padel Club',x,z,15,'Padel Club');
+  gx.save();gx.setTransform(1,0,0,1,0,0);gx.fillStyle='#8d9196';gx.fillRect((x-W/2-1.6+GS)*gk,(z-L/2-1.6+GS)*gk,(W+3.2)*gk,(L+3.2)*gk);gx.restore();groundTex.needsUpdate=true;
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);PAD.g=g;
+  const turf=M('#2f6fb3',{roughness:.95}),line=M('#f4f4f4',{roughness:.6}),frame=M('#17191c',{roughness:.45,metalness:.6}),
+    glass=new THREE.MeshStandardMaterial({color:'#d6ecff',transparent:true,opacity:.14,roughness:.05,metalness:.3,depthWrite:false,side:THREE.DoubleSide}),
+    grid=new THREE.MeshStandardMaterial({color:'#25282c',transparent:true,opacity:.32,roughness:.6,metalness:.5,side:THREE.DoubleSide,depthWrite:false}),
+    netM=new THREE.MeshStandardMaterial({color:'#15171a',transparent:true,opacity:.55,roughness:.8,side:THREE.DoubleSide,depthWrite:false});
+  mesh(B(W+1.4,.05,L+1.4),M('#7d8288',{roughness:.9}),0,.025,0,g,false);
+  mesh(B(W,.06,L),turf,0,.055,0,g,false).receiveShadow=true;
+  const ln=(w,d,px,pz)=>mesh(B(w,.01,d),line,px,.09,pz,g,false);
+  for(const s of [-1,1]){ln(W,.05,0,s*6.95);ln(.05,6.95,0,s*3.475)}
+  mesh(B(W,.86,.02),netM,0,.5,0,g,false);mesh(B(W+.1,.05,.04),line,0,.93,0,g,false);for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.04,.04,1,10),frame,s*(W/2+.05),.5,0,g);
+  const panel=(w,h,px,py,pz,ry,mat)=>{const p=mesh(B(w,h,.02),mat,px,py,pz,g,false);p.rotation.y=ry;return p};
+  for(const s of [-1,1]){const zb=s*L/2;
+    for(let i=0;i<5;i++){const px=-W/2+1+i*2;panel(1.98,3,px,1.56,zb,0,glass);panel(1.98,1,px,3.56,zb,0,grid)}
+    for(let i=0;i<=5;i++)mesh(B(.07,4.06,.07),frame,-W/2+i*2,2.03,zb,g);
+    for(const sx of [-1,1]){const xw=sx*W/2;
+      for(let k=0;k<10;k++){const zc=-L/2+1+k*2;if(Math.abs(zc)<2)continue;const isGlass=Math.abs(zc)>6;panel(1.98,isGlass?3:3,xw,1.56,zc,Math.PI/2,isGlass?glass:grid);if(isGlass)panel(1.98,1,xw,3.56,zc,Math.PI/2,grid)}
+      for(let k=0;k<=10;k++){const zc=-L/2+k*2;if(Math.abs(zc)<1)continue;mesh(B(.07,Math.abs(zc)>=6?4.06:3.06,.07),frame,xw,Math.abs(zc)>=6?2.03:1.53,zc,g)}}}
+  // luci e insegna
+  for(const sx of [-1,1])for(const sz of [-1,1]){mesh(new THREE.CylinderGeometry(.07,.09,6.5,10),frame,sx*(W/2+.9),3.25,sz*(L/2-2),g);
+    const lamp=mesh(B(.7,.16,.4),M('#f3f3f3',{emissive:'#fff6d8',emissiveIntensity:1.2}),sx*(W/2+.6),6.5,sz*(L/2-2),g);lamp.rotation.z=-sx*.35}
+  for(const s of [-1,1]){const sg=mesh(new THREE.PlaneGeometry(5,.8),signMat('PADEL CLUB NOVARA','#7bd3ff'),0,4.5,s*(L/2+.06),g,false);sg.rotation.y=s>0?0:Math.PI;
+    const sg2=sg.clone();sg2.rotation.y+=Math.PI;sg2.position.z+=s*.02;g.add(sg2);const bd=mesh(B(5.1,.9,.06),frame,0,4.5,s*(L/2+.02),g);if(s<0)PAD.near=[sg,sg2,bd]}
+  const wood=M('#7a4d2a',{roughness:.8});for(const sx of [-1,1]){const bn=new THREE.Group();bn.position.set(sx*(W/2+1.4),0,4.5);g.add(bn);part(B(.42,.07,3),wood,0,.45,0,bn);for(const t of [-1.2,1.2])part(B(.38,.45,.07),frame,0,.22,t,bn)}
+  // muri: si entra dalle porte a metà campo
+  addCol(x,z-L/2,W+.3,.3);addCol(x,z+L/2,W+.3,.3);
+  for(const sx of [-1,1])for(const sz of [-1,1])addCol(x+sx*W/2,z+sz*(1+L/4),.3,L/2-2);
+  addCol(x,z,W,.12);
+  for(const sx of [-1,1])addCol(x+sx*(W/2+1.4),z+4.5,.5,3);
+})();
+const padW=(u,v,y=0)=>new THREE.Vector3(PAD.x+u,y,PAD.z+v);
+
+// avversari del circolo e maestro
+const PAD_FOES=[['Avv. Colombo','#f4f4f4','#1d2a4a'],['Dott. Ferri','#e0c341','#2a2a2a'],['Maestro Ivan','#c6f432','#1d1f22']];
+function padFoe(i){const id='padfoe'+i,[name,top,bot]=PAD_FOES[i];
+  LOOKS[id]={sx:[.96,1.03,1][i],sy:[1,.97,1.02][i],hair:i===0?'riga':null,skin:'light',tint:['#f2cfae','#e8bf98','#d9a77f'][i]};
+  OUTFIT[id]={top:{k:'tee',col:top,t:.013,loose:.003},bot:{k:'chino',col:bot,t:.011},shoes:{col:'#f4f4f4',sole:'#ffffff',acc:top,formal:false,boot:false}};
+  const a=new Actor({id,name,ped:true,shirt:top,pants:bot,shoes:'#fff',hair:'#3a2a1a',glasses:i===0,h:1,w:1,st:[3,3,3,3],hp:80,speed:4,dlg:{fight:'Ma come si permette?',beaten:['Chiamo il mio avvocato… cioè me stesso.'],gloat:'',greet:[]}},false);
+  a.lab.classList.add('ped');a.pad=true;actors.push(a);a.m.racket.visible=true;return a}
+function padDrop(a){if(!a)return;const i=actors.indexOf(a);if(i>=0)actors.splice(i,1);a.remove()}
+
+// colpo: braccio destro che passa da dietro a davanti
+function padSwingPose(a,dt){if(!(a.swing>0))return;a.swing=Math.max(0,a.swing-dt);const k=1-a.swing/.42,s=k*k*(3-2*k);
+  const ux=-.75+1.0*s,uy=-.05+.12*s,uz=-.55+1.4*s;try{aimArm(a.m,-1,ux,uy,uz,ux+.2,uy+.05,uz+.25)}catch(e){}}
+{const _an=animate;animate=function(a,dt,now){_an(a,dt,now);if(a.swing>0)padSwingPose(a,dt)}}
+{const _ai=npcAI;npcAI=function(n,dt){if(n.pad){n.mv.set(0,0);return}_ai(n,dt)}}
+
+const ballGeo=new THREE.SphereGeometry(.05,14,10),ballMat=M('#d8f53f',{roughness:.6,emissive:'#3a4a00'}),blobMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.3,depthWrite:false});
+const PT=['0','15','30','40'];
+function padelStart(M_,s){const lesson=s.mode==='lesson',L=PAD.L;
+  const g=M_.giver;const P=player;
+  const ball=new THREE.Mesh(ballGeo,ballMat);ball.castShadow=true;scene.add(ball);const blob=new THREE.Mesh(new THREE.CircleGeometry(.07,12),blobMat);blob.rotation.x=-Math.PI/2;scene.add(blob);
+  const foes=lesson?[padFoe(2)]:[padFoe(0),padFoe(1)];
+  // squadra: noi (v<0) contro loro (v>0)
+  const us=lesson?[P]:[P,g],home=new Map();
+  if(lesson){home.set(P,[0,-7.6]);home.set(foes[0],[0,5.5]);bringGiver(M_,2);g.pos.copy(padW(PAD.W/2+1.4,-4));g.pad=true;g.yaw=-Math.PI/2}
+  else{home.set(P,[-2.4,-7.6]);home.set(g,[2.4,-7.6]);home.set(foes[0],[-2.4,7.6]);home.set(foes[1],[2.4,7.6]);g.pad=true;g.state='talk';g.follow=false;g.m.racket.visible=true;if(g.m.padelBack)g.m.padelBack.visible=false}
+  PAD.near.forEach(o=>o.visible=false);P.m.racket.visible=true;if(P.m.padelBack)P.m.padelBack.visible=false;
+  for(const [a,[u,v]] of home){a.pos.copy(padW(u,v));a.yaw=v<0?0:Math.PI;a.tgt=[u,v]}
+  MINI={kind:'padel',lock:true,lesson,ball,blob,foes,us,home,path:null,seg:0,st:0,phase:'wait',wait:1.2,rec:null,hitter:null,quality:0,
+    score:[0,0],games:[0,0],need:s.games||2,streak:0,best:0,miss:0,needStreak:s.need||8,serve:0,msg:lesson?'Il maestro ti lancia la palla':'Si comincia! Servono loro.',lostPts:0,
+    cam(dt){const pt=innerWidth<innerHeight;camera.position.lerp(padW(0,-L/2-(pt?5:3.5),pt?11:7.5),Math.min(1,dt*3));camera.lookAt(padW(0,pt?-6:-4.5,0));sunAt(padW(0,0))},
+    key(e){if(['Space','KeyE','KeyJ','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)MINI.press();return true}return false},
+    tap(){MINI.press()},
+    press(){const c=MINI;if(c.phase!=='fly'||c.rec!==player||c.pressed)return;c.pressed=true;const d=c.clock-c.T;player.swing=.42;
+      if(Math.abs(d)<=.1)c.hit(player,2);else if(Math.abs(d)<=.24)c.hit(player,1);else{c.msg=d<0?'Troppo presto!':'Troppo tardi!';AU.mfail();c.lose()}},
+    hit(a,q){const c=MINI;AU.tone(q===2?520:420,.06,{type:'square',vol:.14});AU.noise(.05,{f:1800,vol:.12});
+      if(a===player){c.msg=q===2?'Perfetto!':'Buono!';floatText(player.pos,q===2?'PERFETTO!':'Buono','#c6f432',1.6);if(c.lesson){c.streak++;c.best=Math.max(c.best,c.streak)}}
+      c.shoot(a,a.pos.z>PAD.z?-1:1,q)},
+    lose(){const c=MINI;if(c.lesson){c.miss++;c.streak=0;floatText(player.pos,'Persa!','#ff6b6b',1.6)}else c.point(1);if(c.phase!=='end'){c.phase='dead';c.wait=1.3}},
+    point(t){const c=MINI;if(c.phase==='end')return;c.score[t]++;if(t===0){AU.cheer();if(Math.random()<.5)say(M_.giver,pick(['Vamos!','Punto nostro!','Questo vale oro!','Che colpo, socio!']),1.8)}else{c.lostPts++;AU.mfail();if(Math.random()<.4)say(c.foes[0],pick(['Ahah! Troppo lenti.','Punto per il circolo.','Torna a giocare a bocce!']),1.8)}
+      if(c.score[t]>=4){c.games[t]++;c.score=[0,0];c.serve^=1;toast((t===0?'Game Cumpa! ':'Game al circolo. ')+c.games[0]+' - '+c.games[1],2.2)}
+      if(c.games[0]>=c.need){c.phase='end';setTimeout(()=>{if(mission===M_){perf(M_,'Game: '+c.games[0]+' a '+c.games[1]+' · punti persi '+c.lostPts,400-c.games[1]*150-c.lostPts*15,400);M_.cleanup();M_.cleanup=null;mNext()}},1500);return}
+      if(c.games[1]>=c.need){c.phase='end';setTimeout(()=>{if(mission===M_)mFail('Gabriele: «Hanno vinto loro… niente quote del club.»')},1500)}},
+    // traiettoria: rimbalzo nel campo avversario, a volte sul vetro, poi arriva al giocatore che risponde
+    shoot(from,side,q){const c=MINI,L=PAD.L,W=PAD.W;const team=side<0?c.us:c.foes;
+      const bu=rnd(-W/2+1,W/2-1),bv=side*rnd(3.5,7.5),wall=Math.random()<.3;
+      const ru=Math.max(-W/2+.8,Math.min(W/2-.8,bu+rnd(-1,1))),rv=side*(wall?rnd(6.2,7.6):rnd(7.4,8.6));
+      const rec=team.length===1?team[0]:team.slice().sort((a,b)=>Math.abs(c.home.get(a)[0]-ru)-Math.abs(c.home.get(b)[0]-ru))[0];
+      const h0=from.pos.clone().setY(1.05).add(new THREE.Vector3(Math.sin(from.yaw)*.5,0,Math.cos(from.yaw)*.5));
+      const pB=padW(bu,bv,.05),pR=padW(ru,rv,1.0),segs=[];const sp=q===2?17:13;
+      segs.push({a:h0,b:pB,h:q===2?.6:1.3,d:h0.distanceTo(pB)/sp});
+      if(wall){const pW=padW(bu+(ru-bu)*.6,side*(L/2-.08),1.4);segs.push({a:pB,b:pW,h:.6,d:pB.distanceTo(pW)/9});segs.push({a:pW,b:pR,h:.3,d:pW.distanceTo(pR)/7})}
+      else segs.push({a:pB,b:pR,h:.7,d:pB.distanceTo(pR)/9});
+      c.path=segs;c.seg=0;c.st=0;c.clock=0;c.T=segs.reduce((s,x)=>s+x.d,0);c.rec=rec;rec.tgt=[ru,rv];c.phase='fly';c.pressed=false;c.hitter=from;c.quality=q;c.wall=wall;
+      if(wall&&rec===player)c.msg='Occhio al vetro!'},
+    serveNow(){const c=MINI;if(c.lesson){c.shoot(c.foes[0],-1,1);return}const t=c.serve?c.us:c.foes,srv=t[(c.score[0]+c.score[1])%t.length];srv.swing=.42;c.shoot(srv,t===c.us?1:-1,1)}};
+  M_.cleanup=()=>{PAD.near.forEach(o=>o.visible=true);const c=MINI&&MINI.kind==='padel'?MINI:null;MINI=null;miniHide();scene.remove(ball);scene.remove(blob);foes.forEach(padDrop);
+    P.m.racket.visible=false;if(P.m.padelBack)P.m.padelBack.visible=true;g.pad=false;g.m.racket.visible=false;if(g.m.padelBack)g.m.padelBack.visible=true;freeGiver(M_);
+    player.pos.copy(padW(PAD.W/2+1.4,1.5))};
+  say(g,lesson?'Ascolta il maestro: guarda la pallina e colpisci quando arriva.':'Io sto a destra, tu a sinistra. Andiamo a prenderci il club!',3)}
+function padelUpdate(M_,dt){const c=MINI;if(!c||c.kind!=='padel')return;const L=PAD.L;
+  // i giocatori scivolano verso dove arriva la palla, sempre rivolti verso la rete
+  for(const [a,h] of c.home){const t=c.phase==='fly'&&a===c.rec?a.tgt:h,p=padW(t[0],t[1]),d=p.clone().sub(a.pos).setY(0),len=d.length();
+    if(len>.05)a.pos.addScaledVector(d,Math.min(1,dt*5.5/Math.max(len,1)));a.yaw=angLerp(a.yaw,h[1]<0?0:Math.PI,dt*8);a.mv.set(0,0);a.t.anim=0}
+  if(c.phase==='wait'||c.phase==='dead'){c.wait-=dt;if(c.phase==='dead'){c.ball.position.y=Math.max(.05,c.ball.position.y-dt*2)}
+    if(c.wait<=0&&c.phase!=='end'){if(c.lesson&&c.miss>=6){mFail('Maestro Ivan: «Basta per oggi. Torna quando sei più concentrato.»');return}c.serveNow()}}
+  else if(c.phase==='fly'){c.clock+=dt;c.st+=dt;let sg=c.path[c.seg];
+    while(sg&&c.st>=sg.d){c.st-=sg.d;c.seg++;if(c.seg<c.path.length)AU.noise(.04,{f:900,vol:.08});sg=c.path[c.seg]}
+    if(sg){const k=c.st/sg.d;c.ball.position.lerpVectors(sg.a,sg.b,k);c.ball.position.y+=4*sg.h*k*(1-k)}
+    else{const r=c.rec;c.ball.position.copy(c.path[c.path.length-1].b);
+      if(r===player){if(!c.pressed&&c.clock>c.T+.24){c.msg='Persa! Premi quando la pallina è nel verde';AU.mfail();c.lose()}}
+      else{r.swing=.42;const isFoe=c.foes.includes(r),pMiss=c.lesson?0:isFoe?(c.hitter===player?(c.quality===2?.5:.18):.22):.2;
+        if(Math.random()<pMiss){c.msg=isFoe?pick(['Vincente!','Non ci arrivano!','Punto!']):'Gabriele la sbaglia…';c.point(isFoe?0:1);if(c.phase!=='end'){c.phase='dead';c.wait=1.3}}
+        else c.hit(r,1)}}}
+  c.blob.position.set(c.ball.position.x,.1,c.ball.position.z);c.blob.scale.setScalar(1+c.ball.position.y*.4);
+  if(c.lesson&&c.streak>=c.needStreak&&c.phase!=='end'){c.phase='end';say(M_.giver,'Otto di fila! Sei pronto per il torneo.',3);perf(M_,'Palle perse: '+c.miss,(6-c.miss)*70,420);setTimeout(()=>{if(mission===M_){M_.cleanup();M_.cleanup=null;mNext()}},1200)}
+  // pannello
+  let h=c.lesson?`<h4>🎾 Lezione col Maestro Ivan</h4><div class="mrow"><span>Colpi di fila: ${c.streak}/${c.needStreak}</span><span>Palle perse: ${c.miss}/6</span></div>`
+    :`<h4>🎾 Torneo del circolo</h4><div class="mrow"><span>🟡 Cumpa ${c.games[0]} · ${c.score[0]===3&&c.score[1]===3?'Punto d\'oro':PT[Math.min(3,c.score[0])]}</span><span>${PT[Math.min(3,c.score[1])]} · ${c.games[1]} Circolo ⚪</span></div>`;
+  if(c.phase==='fly'&&c.rec===player){const span=c.T+.5,pos=Math.min(1,c.clock/span),z0=(c.T-.24)/span,z1=(c.T+.24)/span;h+=`<p>Colpisci con <kbd>SPAZIO</kbd> (o un pulsante) quando il cursore è nel verde</p>`+bar(pos,[z0,z1],'#fff')}
+  else h+=`<p class="mfb">${c.msg||'…'}</p>`+bar(0,null,'#555');
+  miniShow(h)}
+MSTEP.padel={start(M_,s){padelStart(M_,s)},update(M_,s,dt){padelUpdate(M_,dt);return null}};
+
+MISS.gab_padel1={giver:'gabriele',title:'Lezione di padel',
+  pitch:'Ho comprato una quota del Padel Club Novara. Investimento sicuro: il padel è il nuovo mattone! Ma prima di farti giocare con i clienti devi imparare. Il maestro Ivan ti aspetta.',
+  ok:'Vai al Padel Club. Otto colpi di fila e sei promosso.',done:'Otto di fila! Ti segno tra i soci. Quota gratuita… per ora.',
+  steps:[{t:'goto',txt:'Vai al Padel Club',at:'padel',msg:'Maestro Ivan: «Racchetta in mano, si comincia!»'},{t:'padel',txt:'Lezione: 8 colpi di fila',mode:'lesson',need:8}]};
+MISS.gab_padel2={giver:'gabriele',after:'gab_padel1',title:'Torneo del circolo',
+  pitch:'L\'avvocato Colombo e il dottor Ferri mi hanno sfidato a padel. Se vinciamo, mi vendono le loro quote del club a metà prezzo. Giochi in coppia con me?',
+  ok:'Ci vediamo al Padel Club. Io a destra, tu a sinistra. Niente pietà.',done:'Abbiamo vinto! Adesso il club è quasi tutto mio. Ti faccio la tessera oro.',
+  steps:[{t:'goto',txt:'Vai al Padel Club',at:'padel',msg:'Gabriele: «Eccoli, quelli col completino firmato.»'},{t:'padel',txt:'Vinci 2 game contro il circolo',mode:'match',games:2}]};
+MCS.gab_padel1={start:genCine([['g','{p}! Indovina cosa ho comprato.'],['p','Un altro bilocale?'],['g','No: una quota del Padel Club. Il padel è il nuovo mattone!'],['g','Prima però devi imparare a giocare. Il maestro Ivan ti aspetta.']]),
+  end:genCine([['g','Otto colpi di fila! Il maestro è senza parole.'],['p','Mi fa male il braccio.'],['g','È il braccio del successo. Benvenuto tra i soci.'],['',RWD]])};
+MCS.gab_padel2={start:genCine([['g','{p}, affare del secolo in arrivo.'],['p','Hai visto un\'altra casa?'],['g','Meglio. Colombo e Ferri vendono le quote del club, se li battiamo a padel.'],['g','Io a destra, tu a sinistra. Andiamo a comprarci un club!']]),
+  end:genCine([['g','VAMOS! Il club è nostro!'],['p','Quindi adesso sei il padrone?'],['g','Diciamo socio di maggioranza. Ti faccio la tessera oro, gratis.'],['g','Gratis per un mese. Poi ne parliamo.'],['',RWD]])};
+
 /* ================= DIALOGHI: più battute, storie e chiacchiere tra amici ================= */
 const MORE={
   nigo:{how:['Oggi ho fatto 50 flessioni prima di colazione. Poi ho fatto colazione e ne ho fatte altre 50.','Sto leggendo un libro sull\'intelligenza emotiva. Mi sto commuovendo da solo.','Bene! Ho scoperto che la verticale cura anche il mal di testa. Credo.'],
@@ -3158,7 +3365,9 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
 const isGroup=k=>Array.isArray(MISS[k].giver);
 // tutte le missioni che questo amico può darti adesso: le sue personali e quelle con tutta la Cumpa
 function availMiss(n){if(!n||n.p||!player)return[];const id=n.c.id;
-  return ALLMISS().filter(k=>{if(missDone.has(k))return false;const D=MISS[k],g=D.giver||k;if(D.req&&missDone.size<D.req)return false;return Array.isArray(g)?true:g===id})}
+  return ALLMISS().filter(k=>{if(missDone.has(k))return false;const D=MISS[k],g=D.giver||k;if(D.req&&missDone.size<D.req)return false;if(D.after&&!missDone.has(D.after)&&!scLoad()[D.after])return false;return Array.isArray(g)?true:g===id})}
+// il ! sopra la testa: missioni sue, più quelle di gruppo che dà lui
+nextMiss=function(n){return availMiss(n).find(k=>!isGroup(k)||MISS[k].giver.find(x=>x!==player.c.id)===n.c.id)||null};
 const missLabel=k=>(isGroup(k)?'👥 ':'👤 ')+MISS[k].title+(isGroup(k)?' · con tutta la Cumpa':'');
 {const _dl=dlgLine;dlgLine=function(text,custom){_dl(text,custom);const n=dlgNpc;
   if(custom||!n||canGive(n)||!availMiss(n).length)return;
@@ -3204,6 +3413,15 @@ addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||dlgNpc||(e.target&&
   if(nearest(player,npcs.filter(n=>n.alive),3))return;const s=gspotNear();if(s){e.stopImmediatePropagation();gspotStart(s)}},true);
 $('tbtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.dataset.a!=='talk'||dlgNpc||!player)return;
   if(nearest(player,npcs.filter(n=>n.alive),3))return;const s=gspotNear();if(s){e.stopImmediatePropagation();e.preventDefault();gspotStart(s)}},true);
+// telefono in verticale: visuale un po' più larga per vedere attorno al personaggio
+function fitFov(){const a=innerWidth/innerHeight,f=a<.8?72:a<1.3?63:55;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}
+addEventListener('resize',()=>setTimeout(fitFov,50));fitFov();
+
+// il padel nelle chiacchiere
+TOPICS.unshift(['padel',/padel|racchett|tennis/]);
+Object.assign(BRAIN.gabriele,{padel:['Il padel è il nuovo mattone. Ho comprato una quota del club!','La racchetta sulla schiena? Così chi mi vede pensa: quello è uno che investe.','Al Padel Club la quota cresce più del mio conto in banca.']});
+for(const [id,l] of Object.entries({mario:'Il padel? Gabriele mi ha chiesto di riparargli la racchetta con il nastro. Gli ho chiesto venti euro.',abbru:'Il padel è cardio, ma le braccia? Io gioco solo se posso fare curl tra un punto e l\'altro.',nigo:'Nel padel conta la testa: chi perde la pazienza perde il punto. Psicologia pura.',mathias:'Gabriele perde sempre il terzo punto. Guarda il vetro invece della pallina.',youssef:'Ho fatto un\'app per segnare i punti di padel. La usa solo Gabriele.',emmanuel:'Sesia ha morso una pallina da padel del club. Gabriele mi ha mandato la fattura.'}))if(BRAIN[id])BRAIN[id].padel=[l];
+if(STORY.gabriele)STORY.gabriele.push('Ho comprato una racchetta da padel in carbonio. Costa come un garage. Però il garage non ti fa vincere i tornei.');
 
 /* ================= COLLEGAMENTI col resto del gioco ================= */
 {const _npcAI=npcAI;npcAI=function(n,dt){if(n.gc)return;if(n.follow&&n.alive&&n.state!=='fight'&&n.state!=='talk'){followAI(n,dt);return}_npcAI(n,dt);
@@ -3227,7 +3445,7 @@ $('tbtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
   if(MINI&&MINI.tap){MINI.tap(a);e.stopImmediatePropagation();e.preventDefault()}},true);
 // nel cambio personaggio o KO non resta niente appeso
 {const _sg=startGame;startGame=function(id,data){if(DRIVE)driveExit();if(MINI){MINI=null;miniHide()}releaseCrew&&npcs.forEach(n=>n.follow=false);return _sg(id,data)}}
-window.__m3={GSPOTS,get DRIVE(){return DRIVE},get MINI(){return MINI},BOC,MSTEP,nextMiss,localReply,get mcine(){return mcine}};
+window.__m3={GSPOTS,PAD,availMiss,get DRIVE(){return DRIVE},get MINI(){return MINI},BOC,MSTEP,nextMiss,localReply,get mcine(){return mcine}};
 
 /* ================= LOOP ================= */
 const clock=new THREE.Clock();
